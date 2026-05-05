@@ -1,36 +1,30 @@
+// ============================================================
+// JS/notifications.js — DB Integration (Legacy UI Logic)
+// ============================================================
+
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
+const BASE_URL = window.BASE_URL || '';
 
 let currentFilter = "all";
-let lastHash = "";
+let notificationsData = [];
 
-function getNotifications() {
-  try {
-    return JSON.parse(localStorage.getItem("notificationsData")) || [];
-  } catch {
-    return [];
-  }
-}
-
-function saveNotifications(list) {
-  localStorage.setItem("notificationsData", JSON.stringify(list));
-}
-
+// ── 1. HELPERS ──────────────────────────────
 function iconFor(type) {
   const m = {
     project: "📁",
     unit: "🏠",
     deal: "💼",
     agent: "👤",
-    sell: "✅",
-    pending: "⏳",
-    available: "✨",
+    event: "📅",
+    system: "⚙️"
   };
   return m[type] || "🔔";
 }
 
 function timeAgo(ts) {
-  const d = new Date(ts);
+  if (!ts) return '';
+  const d = new Date(ts.replace(' ', 'T')); // Handle SQL format
   const now = new Date();
   const diff = now - d;
   const mins = Math.floor(diff / 60000);
@@ -43,22 +37,32 @@ function timeAgo(ts) {
   return d.toLocaleDateString();
 }
 
+// ── 2. DATA LOADING ─────────────────────────────────────────
+async function loadNotifications() {
+    try {
+        const response = await fetch(`${BASE_URL}/api/notifications/list.php`);
+        const result = await response.json();
+        if (result.success && result.data && result.data.notifications) {
+            notificationsData = result.data.notifications;
+            render();
+        }
+    } catch (e) {
+        console.error("Error loading notifications:", e);
+    }
+}
+
+// ── 3. RENDERING ───────────────────────────────────────────
 function render() {
-  const all = getNotifications().sort(
-    (a, b) => new Date(b.timestamp) - new Date(a.timestamp)
+  const all = [...notificationsData].sort(
+    (a, b) => new Date(b.created_at) - new Date(a.created_at)
   );
 
-  const unread = all.filter((n) => !n.read).length;
+  const unread = all.filter((n) => parseInt(n.is_read) === 0).length;
   $("#unreadCount").textContent = unread;
 
-  const counter = $(".notification-counter");
-  if (counter) {
-    if (unread > 0) {
-      counter.textContent = unread;
-      counter.style.display = "block";
-    } else {
-      counter.style.display = "none";
-    }
+  // Global counter update if present
+  if (typeof updateNotificationCounter === "function") {
+    updateNotificationCounter();
   }
 
   const filtered =
@@ -80,27 +84,27 @@ function render() {
 
   container.innerHTML = filtered
     .map((n) => {
-      const agent = n.agentName
-        ? `<span class="meta-agent">• Agent: ${n.agentName}</span>`
-        : "";
+      const isRead = parseInt(n.is_read) === 1;
+      // Note: n.body is the backend column name, n.text was the legacy one
+      const textContent = n.body || "";
+      const agentText = n.agent_name ? `<span class="meta-agent">• Agent: ${n.agent_name}</span>` : "";
+
       return `
-        <div class="notif-card ${n.read ? "" : "unread"}" data-id="${n.id}">
+        <div class="notif-card ${isRead ? "" : "unread"}" data-id="${n.id}">
           <div class="notif-icon">${iconFor(n.type)}</div>
           <div class="notif-body">
             <div class="notif-title">${n.title || "Notification"}</div>
-            <div class="notif-text">${n.text || ""} ${agent}</div>
+            <div class="notif-text">${textContent} ${agentText}</div>
             <div class="notif-meta">
-              <span class="type-pill">${String(
-                n.type || "info"
-              ).toUpperCase()}</span>
-              <span>${timeAgo(n.timestamp)}</span>
+              <span class="type-pill">${String(n.type || "info").toUpperCase()}</span>
+              <span>${timeAgo(n.created_at)}</span>
             </div>
           </div>
           <div class="notif-actions">
-            <button class="action-btn mark-btn" title="Mark as read">
-              ${n.read ? "✓✓" : "✓"}
+            <button class="action-btn mark-btn" title="Mark as read" onclick="event.stopPropagation(); markRead('${n.id}')">
+              ${isRead ? "✓✓" : "✓"}
             </button>
-            <button class="action-btn del-btn" title="Delete">
+            <button class="action-btn del-btn" title="Delete" onclick="event.stopPropagation(); delOne('${n.id}')">
               ✕
             </button>
           </div>
@@ -109,57 +113,85 @@ function render() {
     })
     .join("");
 
+  // Add click listener to the card itself
   container.querySelectorAll(".notif-card").forEach((card) => {
-    const id = card.dataset.id;
-    card
-      .querySelector(".mark-btn")
-      .addEventListener("click", () => markRead(id));
-    card.querySelector(".del-btn").addEventListener("click", () => delOne(id));
     card.addEventListener("click", (e) => {
       if (e.target.closest(".notif-actions")) return;
-      markRead(id);
+      markRead(card.dataset.id);
     });
   });
-
-  const hash = JSON.stringify({ currentFilter, unread, len: all.length });
-  lastHash = hash;
 }
 
-function markRead(id) {
-  const list = getNotifications();
-  const n = list.find((x) => x.id === id);
-  if (!n || n.read) return;
-  n.read = true;
-  saveNotifications(list);
-  render();
-}
-
-function delOne(id) {
-  const list = getNotifications().filter((x) => x.id !== id);
-  saveNotifications(list);
-  render();
-}
-
-function markAllRead() {
-  const list = getNotifications();
-  let changed = false;
-  list.forEach((n) => {
-    if (!n.read) {
-      n.read = true;
-      changed = true;
+// ── 4. API ACTIONS ─────────────────────────────────────────
+async function markRead(id) {
+    try {
+        const res = await fetch(`${BASE_URL}/api/notifications/mark_read.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id })
+        });
+        const result = await res.json();
+        if(result.success) {
+            // Optimistic update or reload
+            await loadNotifications();
+        }
+    } catch(err) {
+        console.error(err);
     }
-  });
-  if (changed) saveNotifications(list);
-  render();
 }
 
-function clearAll() {
-  const ok = confirm("Clear all notifications?");
-  if (!ok) return;
-  saveNotifications([]);
-  render();
+async function markAllRead() {
+    try {
+        const res = await fetch(`${BASE_URL}/api/notifications/mark_read.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: 0 })
+        });
+        const result = await res.json();
+        if(result.success) {
+            await loadNotifications();
+        }
+    } catch(err) {
+        console.error(err);
+    }
 }
 
+async function delOne(id) {
+    try {
+        const res = await fetch(`${BASE_URL}/api/notifications/delete.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id })
+        });
+        const result = await res.json();
+        if(result.success) {
+            await loadNotifications();
+        }
+    } catch(err) {
+        console.error(err);
+    }
+}
+
+async function clearAll() {
+    const ok = confirm("Clear all notifications?");
+    if (!ok) return;
+
+    try {
+        const res = await fetch(`${BASE_URL}/api/notifications/delete.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: 0 })
+        });
+        const result = await res.json();
+        if(result.success) {
+            await loadNotifications();
+        }
+    } catch(err) {
+        console.error(err);
+    }
+}
+
+// ── 5. UI INTERACTIONS ─────────────────────────────────────
 function setFilter(type, btn) {
   currentFilter = type;
   $$(".filter-chip").forEach((b) => b.classList.remove("active"));
@@ -173,13 +205,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   $("#markAllBtn").addEventListener("click", markAllRead);
-  $("#clearAllBtn").addEventListener("click", clearAll);
+  $("#clearAllBtn")?.addEventListener("click", clearAll);
 
-  render();
+  loadNotifications();
 });
 
-window.addEventListener("storage", render);
-
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) render();
+  if (!document.hidden) loadNotifications();
 });

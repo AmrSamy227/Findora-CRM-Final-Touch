@@ -23,8 +23,48 @@ window.addEventListener("scroll", function () {
   }
 });
 
+// Intersection Observer for scroll reveal
+const revealElements = () => {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('active');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+};
+
 // Run counter updates on load and when local storage changes
-document.addEventListener("DOMContentLoaded", updateNotificationCounter);
+document.addEventListener("DOMContentLoaded", () => {
+  updateNotificationCounter();
+  revealElements();
+
+  // ── AUTO LOGIN CHECK ──
+  // Automatically redirect if user visits the landing page while logged in
+  const BASE_URL = window.location.pathname.split("/").slice(0, -1).join("/");
+  (async function checkAutoLogin() {
+    try {
+      const res = await fetch(`${BASE_URL}/api/auth/me.php`, { credentials: "include" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.success && data?.data?.user) {
+          const role = data.data.user.role;
+          const redirectMap = {
+            hr: "hr-dashboard.html",
+            admin: "dashbord.html",
+            agent: "properities.html",
+          };
+          window.location.href = `${BASE_URL}/${redirectMap[role] || "properities.html"}`;
+        }
+      }
+    } catch (err) {
+      console.warn("Auto-login check failed:", err);
+    }
+  })();
+});
+
 window.addEventListener("storage", updateNotificationCounter);
 
 // Smooth scroll for anchor links (e.g., clicking on #contact)

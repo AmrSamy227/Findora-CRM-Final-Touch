@@ -1,1791 +1,822 @@
-const defaultProjects = [
-          {
-          id: crypto.randomUUID(),
-          name: "Creek Town",
-          location: "New Cairo",
-          developer: "Il Cazar Developments",
-          img: "https://aldiyaralasrea.com/wp-content/uploads/2023/10/Creek-Town-New-Cairo-4-1024x584.webp",
-          units: [
-            {
-              id: crypto.randomUUID(),
-              name: "Creek Apt 101",
-              type: "Apartment",
-              location: "Phase 1 - Building A",
-              area: "128 m²",
-              price: "EGP 4,500,000",
-              rooms: 3,
-              payment: "Installments",
-              delivery: "2025 Q4",
-              img: "https://picsum.photos/300/200?random=5011",
-              desc: "Modern apartment surrounded by greenery and water features.",
-              status: "Available",
-              images: [
-                "https://picsum.photos/300/200?random=5011",
-                "https://picsum.photos/300/200?random=5012",
-              ],
-            },
-            {
-              id: crypto.randomUUID(),
-              name: "Creek Townhouse T3",
-              type: "Townhouse",
-              location: "Phase 2 - Townhouses",
-              area: "185 m²",
-              price: "EGP 7,900,000",
-              rooms: 4,
-              payment: "Installments",
-              delivery: "2026 Q1",
-              img: "https://picsum.photos/300/200?random=5013",
-              desc: "Townhouse with private garden and community views.",
-              status: "Pending",
-              images: ["https://picsum.photos/300/200?random=5013"],
-            },
-          ],
-        },
+// ============================================================
+//  JS/Dashboard.js — Modern Admin Dashboard (v2)
+// ============================================================
 
-        {
-          id: crypto.randomUUID(),
-          name: "Palm Hills New Cairo",
-          location: "New Cairo",
-          developer: "Palm Hills Developments",
-          img: "https://element-realestate.com/wp-content/uploads/2023/10/PHEONIX-100-1.jpg",
-          units: [
-            {
-              id: crypto.randomUUID(),
-              name: "Palm Hills Apt B12",
-              type: "Apartment",
-              location: "Residential Zone - Building B",
-              area: "140 m²",
-              price: "EGP 5,200,000",
-              rooms: 3,
-              payment: "Installments",
-              delivery: "2023 Q2",
-              img: "https://picsum.photos/300/200?random=5021",
-              desc: "Elegant apartment in a premium gated community.",
-              status: "Available",
-              images: ["https://picsum.photos/300/200?random=5021"],
-            },
-            {
-              id: crypto.randomUUID(),
-              name: "Palm Hills Villa V7",
-              type: "Villa",
-              location: "Villas Area",
-              area: "300 m²",
-              price: "EGP 15,500,000",
-              rooms: 5,
-              payment: "Installments",
-              delivery: "2024 Q4",
-              img: "https://picsum.photos/300/200?random=5022",
-              desc: "Standalone villa with spacious layout and landscaped surroundings.",
-              status: "Sold",
-              images: ["https://picsum.photos/300/200?random=5022"],
-            },
-          ],
-        },
+const PLACEHOLDER_IMAGE = "https://placehold.co/600x300?text=No+Image";
+const BASE_URL = window.BASE_URL || "/findoraa-crm";
+let currentProjectId = null;
+let currentUnitId = null;
+let dashboardData = {};
+let revenueChart = null;
 
-        {
-          id: crypto.randomUUID(),
-          name: "ZED East Strip",
-          location: "New Cairo",
-          developer: "ORA Developers",
-          img: "https://www.egymls.com/wp-content/uploads/2024/06/zed-east-strip-new-cairo-ora-developers-5jpeg-1200x900-1.jpg",
-          units: [
-            {
-              id: crypto.randomUUID(),
-              name: "ZED Apt S1",
-              type: "Apartment",
-              location: "Strip Residence - Tower 1",
-              area: "112 m²",
-              price: "EGP 4,000,000",
-              rooms: 2,
-              payment: "Installments",
-              delivery: "2027 Q1",
-              img: "https://picsum.photos/300/200?random=5031",
-              desc: "Contemporary apartment within a mixed-use destination.",
-              status: "Available",
-              images: ["https://picsum.photos/300/200?random=5031"],
-            },
-            {
-              id: crypto.randomUUID(),
-              name: "ZED Duplex D5",
-              type: "Duplex",
-              location: "Strip Residence - Tower 2",
-              area: "205 m²",
-              price: "EGP 7,600,000",
-              rooms: 4,
-              payment: "Installments",
-              delivery: "2027 Q2",
-              img: "https://picsum.photos/300/200?random=5032",
-              desc: "Spacious duplex with modern finishes.",
-              status: "Pending",
-              images: ["https://picsum.photos/300/200?random=5032"],
-            },
-          ],
-        },
+// ── Initialization ─────────────────────────────────────────
+async function initDashboard() {
+    console.log("Initializing Dashboard...");
+    
+    const start = async () => {
+        if (!window.__user) return;
+        console.log("Auth verified. User:", window.__user.name, "Role:", window.__user.role);
+        
+        if (window.__user.role !== "admin") {
+            window.location.href = `${BASE_URL}/login.html`;
+            return;
+        }
+        await loadAdminDashboard();
+        setupEventListeners();
+        
+        window.addEventListener("themeChanged", () => {
+            if (dashboardData.stats) renderRevenueChart(dashboardData.stats);
+        });
+    };
 
-        {
-          id: crypto.randomUUID(),
-          name: "Hyde Park New Cairo",
-          location: "New Cairo",
-          developer: "Hyde Park Developments",
-          img: "https://dlleni.com/wp-content/uploads/2024/09/hyde-park-new-cairo-2.jpg",
-          units: [
-            {
-              id: crypto.randomUUID(),
-              name: "Hyde Villa H-11",
-              type: "Villa",
-              location: "Garden Villas District",
-              area: "280 m²",
-              price: "EGP 13,200,000",
-              rooms: 5,
-              payment: "Installments",
-              delivery: "2026 Q3",
-              img: "https://picsum.photos/300/200?random=5041",
-              desc: "Award-winning community with vast green spaces and lakes.",
-              status: "Available",
-              images: ["https://picsum.photos/300/200?random=5041"],
-            },
-            {
-              id: crypto.randomUUID(),
-              name: "Hyde Townhouse T-22",
-              type: "Townhouse",
-              location: "Townhouses District",
-              area: "175 m²",
-              price: "EGP 7,300,000",
-              rooms: 4,
-              payment: "Installments",
-              delivery: "2026 Q4",
-              img: "https://picsum.photos/300/200?random=5042",
-              desc: "Townhouse near the clubhouse and central park.",
-              status: "Sold",
-              images: ["https://picsum.photos/300/200?random=5042"],
-            },
-          ],
-        },
-
-        {
-          id: crypto.randomUUID(),
-          name: "PRK VIE",
-          location: "New Cairo",
-          developer: "Upwyde Developments",
-          img: "https://th.bing.com/th/id/OIP.-t-jWctdM03jsYTiq9xoRwHaEW?w=323&h=189&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3",
-          units: [
-            {
-              id: crypto.randomUUID(),
-              name: "PRK Clinic C-03",
-              type: "Clinic",
-              location: "Medical Hub - Ground Floor",
-              area: "62 m²",
-              price: "EGP 3,250,000",
-              rooms: 0,
-              payment: "Installments",
-              delivery: "2026 Q2",
-              img: "https://picsum.photos/300/200?random=5051",
-              desc: "Medical/clinic unit in a luxury residential development.",
-              status: "Available",
-              images: ["https://picsum.photos/300/200?random=5051"],
-            },
-          ],
-        },
-
-        {
-          id: crypto.randomUUID(),
-          name: "Bloomfields",
-          location: "Mostakbal City",
-          developer: "Tatweer Misr",
-          img: "https://tse2.mm.bing.net/th/id/OIP.vy00i-qQ4cfMrlv1kYjF8wHaDU?rs=1&pid=ImgDetMain&o=7&rm=3",
-          units: [
-            {
-              id: crypto.randomUUID(),
-              name: "Bloom Apt A7",
-              type: "Apartment",
-              location: "Residential Zone - Building A",
-              area: "118 m²",
-              price: "EGP 3,900,000",
-              rooms: 3,
-              payment: "Installments",
-              delivery: "2027 Q2",
-              img: "https://picsum.photos/300/200?random=5061",
-              desc: "Green, sustainable community with modern urban living.",
-              status: "Available",
-              images: ["https://picsum.photos/300/200?random=5061"],
-            },
-            {
-              id: crypto.randomUUID(),
-              name: "Bloom Duplex D2",
-              type: "Duplex",
-              location: "Duplex District",
-              area: "210 m²",
-              price: "EGP 6,800,000",
-              rooms: 4,
-              payment: "Installments",
-              delivery: "2027 Q3",
-              img: "https://picsum.photos/300/200?random=5062",
-              desc: "Duplex with wide terraces and park view.",
-              status: "Pending",
-              images: ["https://picsum.photos/300/200?random=5062"],
-            },
-          ],
-        },
-
-        {
-          id: crypto.randomUUID(),
-          name: "Montenapoleone",
-          location: "New Cairo",
-          developer: "Reportage Properties",
-          img: "https://tse3.mm.bing.net/th/id/OIP.V77Wjzx7EzIwapWyraMPRAHaFD?rs=1&pid=ImgDetMain&o=7&rm=3",
-          units: [
-            {
-              id: crypto.randomUUID(),
-              name: "Monte Apt M5",
-              type: "Apartment",
-              location: "Italian District - Building M",
-              area: "135 m²",
-              price: "EGP 4,700,000",
-              rooms: 3,
-              payment: "Installments",
-              delivery: "2026 Q2",
-              img: "https://picsum.photos/300/200?random=5071",
-              desc: "Italian-inspired residences with timeless design.",
-              status: "Available",
-              images: ["https://picsum.photos/300/200?random=5071"],
-            },
-            {
-              id: crypto.randomUUID(),
-              name: "Monte Townhouse T9",
-              type: "Townhouse",
-              location: "Townhouse Lane",
-              area: "170 m²",
-              price: "EGP 6,900,000",
-              rooms: 4,
-              payment: "Installments",
-              delivery: "2026 Q4",
-              img: "https://picsum.photos/300/200?random=5072",
-              desc: "Elegant townhouse with premium finishing.",
-              status: "Sold",
-              images: ["https://picsum.photos/300/200?random=5072"],
-            },
-          ],
-        },
-
-        {
-          id: crypto.randomUUID(),
-          name: "Taj City",
-          location: "New Cairo",
-          developer: "MNHD",
-          img: "https://tse1.mm.bing.net/th/id/OIP.3tB1pCOVtzTxc3RFFZqv5AHaFj?rs=1&pid=ImgDetMain&o=7&rm=3",
-          units: [
-            {
-              id: crypto.randomUUID(),
-              name: "Taj Apt T12",
-              type: "Apartment",
-              location: "Central Apartments",
-              area: "125 m²",
-              price: "EGP 3,800,000",
-              rooms: 3,
-              payment: "Installments",
-              delivery: "2026 Q4",
-              img: "https://picsum.photos/300/200?random=5081",
-              desc: "Urban community in the heart of Cairo with strong amenities.",
-              status: "Available",
-              images: ["https://picsum.photos/300/200?random=5081"],
-            },
-            {
-              id: crypto.randomUUID(),
-              name: "Taj Penthouse P3",
-              type: "Penthouse",
-              location: "Sky Residences",
-              area: "190 m²",
-              price: "EGP 7,200,000",
-              rooms: 4,
-              payment: "Installments",
-              delivery: "2027 Q1",
-              img: "https://picsum.photos/300/200?random=5082",
-              desc: "Penthouse with open terrace and skyline view.",
-              status: "Pending",
-              images: ["https://picsum.photos/300/200?random=5082"],
-            },
-          ],
-        },
-
-        {
-          id: crypto.randomUUID(),
-          name: "Mountain View iCity New Cairo",
-          location: "New Cairo",
-          developer: "Mountain View (DMG)",
-          img: "https://realestate.eg/ckfinder/userfiles/images/Mountain%20View%20iCity%20compound%20New%20Cairo/Icity-New-Cairo.jpg",
-          units: [
-            {
-              id: crypto.randomUUID(),
-              name: "iCity Apt I-21",
-              type: "Apartment",
-              location: "iDrive District",
-              area: "110 m²",
-              price: "EGP 3,650,000",
-              rooms: 2,
-              payment: "Installments",
-              delivery: "2027 Q1",
-              img: "https://picsum.photos/300/200?random=5091",
-              desc: "Well-planned development with diverse housing options.",
-              status: "Available",
-              images: ["https://picsum.photos/300/200?random=5091"],
-            },
-            {
-              id: crypto.randomUUID(),
-              name: "iCity Twin House TH-4",
-              type: "Twin House",
-              location: "Villas District",
-              area: "240 m²",
-              price: "EGP 10,500,000",
-              rooms: 5,
-              payment: "Installments",
-              delivery: "2027 Q2",
-              img: "https://picsum.photos/300/200?random=5092",
-              desc: "Twin house with garden and modern facade.",
-              status: "Sold",
-              images: ["https://picsum.photos/300/200?random=5092"],
-            },
-          ],
-        },
-
-        {
-          id: crypto.randomUUID(),
-          name: "Stone Residence",
-          location: "New Cairo",
-          developer: "PRE Developments",
-          img: "https://tse1.mm.bing.net/th/id/OIP.Wkgm2Wlph1ljevfadZN57gHaEc?rs=1&pid=ImgDetMain&o=7&rm=3",
-          units: [
-            {
-              id: crypto.randomUUID(),
-              name: "Stone Apt S-08",
-              type: "Apartment",
-              location: "Main Cluster - Building S",
-              area: "150 m²",
-              price: "EGP 4,950,000",
-              rooms: 3,
-              payment: "Installments",
-              delivery: "2023 Q4",
-              img: "https://picsum.photos/300/200?random=5101",
-              desc: "Gated community with tranquil atmosphere and top facilities.",
-              status: "Available",
-              images: ["https://picsum.photos/300/200?random=5101"],
-            },
-            {
-              id: crypto.randomUUID(),
-              name: "Stone Penthouse PH-2",
-              type: "Penthouse",
-              location: "Upper Floors",
-              area: "210 m²",
-              price: "EGP 7,800,000",
-              rooms: 4,
-              payment: "Installments",
-              delivery: "2024 Q2",
-              img: "https://picsum.photos/300/200?random=5102",
-              desc: "Penthouse with large terrace and pool view.",
-              status: "Pending",
-              images: ["https://picsum.photos/300/200?random=5102"],
-            },
-          ],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "TALALA",
-          location: "New Heliopolis",
-          developer: "Misr Italia Properties",
-          img: "https://th.bing.com/th?id=OIF.%2bCOICSyos6BPPzRO2zbDPg&rs=1&pid=ImgDetMain&o=7&rm=3",
-          units: [
-            {
-              id: crypto.randomUUID(),
-              name: "Talala Apt 101",
-              type: "Apartment",
-              location: "Phase 1 - Building A",
-              area: "120 m²",
-              price: "EGP 4,200,000",
-              rooms: 3,
-              payment: "Installments",
-              delivery: "2027",
-              img: "https://picsum.photos/300/200?random=1011",
-              desc: "Modern apartment in a prime New Heliopolis location.",
-              status: "Available",
-              images: [
-                "https://picsum.photos/300/200?random=1011",
-                "https://picsum.photos/300/200?random=1012",
-              ],
-            },
-            {
-              id: crypto.randomUUID(),
-              name: "Talala Villa V12",
-              type: "Villa",
-              location: "Phase 2 - Villas",
-              area: "260 m²",
-              price: "EGP 12,800,000",
-              rooms: 5,
-              payment: "Installments",
-              delivery: "2028",
-              img: "https://picsum.photos/300/200?random=1013",
-              desc: "Standalone villa with private garden.",
-              status: "Pending",
-              images: ["https://picsum.photos/300/200?random=1013"],
-            },
-          ],
-        },
-
-        {
-          id: crypto.randomUUID(),
-          name: "Mamsha Vista",
-          location: "New Administrative Capital",
-          developer: "City Edge Developments",
-          img: "https://tse3.mm.bing.net/th/id/OIP.tusOPL79e0RXfG6Zp3nIqwHaFj?rs=1&pid=ImgDetMain&o=7&rm=3",
-          units: [
-            {
-              id: crypto.randomUUID(),
-              name: "Vista Apt A1",
-              type: "Apartment",
-              location: "Residential Tower 1",
-              area: "105 m²",
-              price: "EGP 3,600,000",
-              rooms: 2,
-              payment: "Cash",
-              delivery: "Immediate",
-              img: "https://picsum.photos/300/200?random=1021",
-              desc: "City view apartment near central services.",
-              status: "Available",
-              images: ["https://picsum.photos/300/200?random=1021"],
-            },
-            {
-              id: crypto.randomUUID(),
-              name: "Vista Duplex D3",
-              type: "Duplex",
-              location: "Residential Tower 2",
-              area: "210 m²",
-              price: "EGP 7,900,000",
-              rooms: 4,
-              payment: "Installments",
-              delivery: "2027",
-              img: "https://picsum.photos/300/200?random=1022",
-              desc: "Duplex with spacious terraces.",
-              status: "Sold",
-              images: ["https://picsum.photos/300/200?random=1022"],
-            },
-          ],
-        },
-
-        {
-          id: crypto.randomUUID(),
-          name: "Canan Capital Mall",
-          location: "Maadi",
-          developer: "La Sirena Group",
-          img: "https://tse3.mm.bing.net/th/id/OIP.jGQfEHmrh5DThghh4pAS7AHaET?rs=1&pid=ImgDetMain&o=7&rm=3",
-          units: [
-            {
-              id: crypto.randomUUID(),
-              name: "Retail R-05",
-              type: "Retail",
-              location: "Ground Floor",
-              area: "70 m²",
-              price: "EGP 6,500,000",
-              rooms: 0,
-              payment: "Installments",
-              delivery: "2026",
-              img: "https://picsum.photos/300/200?random=1031",
-              desc: "Prime retail unit facing the main entrance.",
-              status: "Available",
-              images: ["https://picsum.photos/300/200?random=1031"],
-            },
-            {
-              id: crypto.randomUUID(),
-              name: "Office O-18",
-              type: "Office",
-              location: "Second Floor",
-              area: "95 m²",
-              price: "EGP 5,200,000",
-              rooms: 0,
-              payment: "Cash",
-              delivery: "2026",
-              img: "https://picsum.photos/300/200?random=1032",
-              desc: "Office unit with open layout.",
-              status: "Pending",
-              images: ["https://picsum.photos/300/200?random=1032"],
-            },
-          ],
-        },
-
-        {
-          id: crypto.randomUUID(),
-          name: "The Signature Tower",
-          location: "Heliopolis",
-          developer: "A Capital Holding",
-          img: "https://www.zaha-hadid.com/wp-content/uploads/2019/12/1281_rend_0596.jpg",
-          units: [
-            {
-              id: crypto.randomUUID(),
-              name: "Signature Studio S9",
-              type: "Studio",
-              location: "Tower A - Floor 9",
-              area: "55 m²",
-              price: "EGP 2,250,000",
-              rooms: 1,
-              payment: "Cash",
-              delivery: "Immediate",
-              img: "https://picsum.photos/300/200?random=1041",
-              desc: "Fully finished studio in Heliopolis.",
-              status: "Available",
-              images: ["https://picsum.photos/300/200?random=1041"],
-            },
-            {
-              id: crypto.randomUUID(),
-              name: "Signature Apt 1204",
-              type: "Apartment",
-              location: "Tower B - Floor 12",
-              area: "145 m²",
-              price: "EGP 5,800,000",
-              rooms: 3,
-              payment: "Installments",
-              delivery: "2027",
-              img: "https://picsum.photos/300/200?random=1042",
-              desc: "Apartment with panoramic city view.",
-              status: "Sold",
-              images: ["https://picsum.photos/300/200?random=1042"],
-            },
-          ],
-        },
-
-        {
-          id: crypto.randomUUID(),
-          name: "WATERLYN",
-          location: "Mostakbal City",
-          developer: "The MarQ Communities",
-          img: "https://tse3.mm.bing.net/th/id/OIP.xfqRQpFnq80h9F69_42txAHaEw?rs=1&pid=ImgDetMain&o=7&rm=3",
-          units: [
-            {
-              id: crypto.randomUUID(),
-              name: "Waterlyn Townhouse T7",
-              type: "Townhouse",
-              location: "Cluster C",
-              area: "190 m²",
-              price: "EGP 8,900,000",
-              rooms: 4,
-              payment: "Installments",
-              delivery: "2028",
-              img: "https://picsum.photos/300/200?random=1051",
-              desc: "Townhouse in a green, walkable community.",
-              status: "Available",
-              images: ["https://picsum.photos/300/200?random=1051"],
-            },
-            {
-              id: crypto.randomUUID(),
-              name: "Waterlyn Apt B2",
-              type: "Apartment",
-              location: "Building B",
-              area: "115 m²",
-              price: "EGP 3,950,000",
-              rooms: 2,
-              payment: "Installments",
-              delivery: "2027",
-              img: "https://picsum.photos/300/200?random=1052",
-              desc: "Cozy apartment close to clubhouse.",
-              status: "Pending",
-              images: ["https://picsum.photos/300/200?random=1052"],
-            },
-          ],
-        },
-
-        {
-          id: crypto.randomUUID(),
-          name: "SUITE HUB",
-          location: "New Administrative Capital",
-          developer: "Radix Developments",
-          img: "https://tse2.mm.bing.net/th/id/OIP.zRD55shryrJFPOndonMAbwHaEf?w=665&h=404&rs=1&pid=ImgDetMain&o=7&rm=3",
-          units: [
-            {
-              id: crypto.randomUUID(),
-              name: "Suite Hub Hotel Unit H-22",
-              type: "Hotel Apartment",
-              location: "Hotel Tower",
-              area: "48 m²",
-              price: "EGP 2,700,000",
-              rooms: 1,
-              payment: "Installments",
-              delivery: "2026",
-              img: "https://picsum.photos/300/200?random=1061",
-              desc: "Serviced hotel apartment suitable for investment.",
-              status: "Available",
-              images: ["https://picsum.photos/300/200?random=1061"],
-            },
-            {
-              id: crypto.randomUUID(),
-              name: "Suite Hub Office O-06",
-              type: "Office",
-              location: "Business Floor",
-              area: "60 m²",
-              price: "EGP 3,100,000",
-              rooms: 0,
-              payment: "Cash",
-              delivery: "Immediate",
-              img: "https://picsum.photos/300/200?random=1062",
-              desc: "Compact office unit with high footfall.",
-              status: "Sold",
-              images: ["https://picsum.photos/300/200?random=1062"],
-            },
-          ],
-        },
-
-        // ===== New Cairo latest projects =====
-        {
-          id: crypto.randomUUID(),
-          name: "AZZAR Legacy",
-          location: "New Cairo",
-          developer: "Reedy Group",
-          img: "https://picsum.photos/600/400?random=201",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "The Mornings",
-          location: "New Cairo",
-          developer: "Al Ahly Sabbour",
-          img: "https://picsum.photos/600/400?random=202",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "Triangle",
-          location: "Fifth Settlement - New Cairo",
-          developer: "The Waterway Developments",
-          img: "https://picsum.photos/600/400?random=203",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "Red G Garnet",
-          location: "New Cairo",
-          developer: "Jadeer Developments",
-          img: "https://picsum.photos/600/400?random=204",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "Hyde Park Central",
-          location: "Sixth Settlement - New Cairo",
-          developer: "Hyde Park Developments",
-          img: "https://picsum.photos/600/400?random=205",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "Garnet Residence",
-          location: "New Cairo",
-          developer: "Al Ahly Sabbour",
-          img: "https://picsum.photos/600/400?random=206",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "Jade & Blue",
-          location: "New Cairo",
-          developer: "Aspect Developments",
-          img: "https://picsum.photos/600/400?random=207",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "Dijar Tower",
-          location: "New Cairo",
-          developer: "Reedy Group",
-          img: "https://picsum.photos/600/400?random=208",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "SA’ADA Boutique",
-          location: "New Cairo",
-          developer: "Horizon Egypt",
-          img: "https://picsum.photos/600/400?random=209",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "KasaKuōn Eastville",
-          location: "New Cairo",
-          developer: "Ajna Developments",
-          img: "https://picsum.photos/600/400?random=210",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "The Grid",
-          location: "New Cairo",
-          developer: "Upwyde Developments",
-          img: "https://picsum.photos/600/400?random=211",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "Central Residence (inside Hyde Park Central)",
-          location: "Sixth Settlement - New Cairo",
-          developer: "Hyde Park Developments",
-          img: "https://picsum.photos/600/400?random=212",
-          units: [],
-        },
-
-        // ===== October & Sheikh Zayed latest projects =====
-        {
-          id: crypto.randomUUID(),
-          name: "WestView Residence",
-          location: "New Sheikh Zayed",
-          developer: "Housing & Development Properties",
-          img: "https://picsum.photos/600/400?random=301",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "Key of Greens",
-          location: "New Sheikh Zayed",
-          developer: "Tabarak Developments",
-          img: "https://picsum.photos/600/400?random=302",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "Junction Mall",
-          location: "6th of October City",
-          developer: "Majid Al Futtaim",
-          img: "https://picsum.photos/600/400?random=303",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "One Three One",
-          location: "New Sheikh Zayed",
-          developer: "Zaya Developments",
-          img: "https://picsum.photos/600/400?random=304",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "BEING",
-          location: "6th of October City",
-          developer: "Landmark Developments",
-          img: "https://picsum.photos/600/400?random=305",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "REWAYA",
-          location: "Sheikh Zayed",
-          developer: "Siac Developments",
-          img: "https://picsum.photos/600/400?random=306",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "WESTDAYS",
-          location: "6th of October City",
-          developer: "Alcazar Developments",
-          img: "https://picsum.photos/600/400?random=307",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "Kinz (Azha West)",
-          location: "New Sheikh Zayed",
-          developer: "Madaar Developments",
-          img: "https://picsum.photos/600/400?random=308",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "One50",
-          location: "New Sheikh Zayed",
-          developer: "El Gabry Developments",
-          img: "https://picsum.photos/600/400?random=309",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "The Quad",
-          location: "Sheikh Zayed",
-          developer: "Arkan Palm Developments",
-          img: "https://picsum.photos/600/400?random=310",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "Parkside (O West)",
-          location: "October Gardens",
-          developer: "Orascom Development Egypt",
-          img: "https://picsum.photos/600/400?random=311",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "Jirian",
-          location: "Sheikh Zayed",
-          developer: "Palm Hills + Mountain View",
-          img: "https://picsum.photos/600/400?random=312",
-          units: [],
-        },
-
-        // ===== North Coast latest projects =====
-        {
-          id: crypto.randomUUID(),
-          name: "BRANDED Residence (Silver Sands)",
-          location: "Sidi Heneish - North Coast",
-          developer: "ORA Developers",
-          img: "https://picsum.photos/600/400?random=401",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "Crystal Bay (Hacienda Heneish)",
-          location: "Sidi Heneish - North Coast",
-          developer: "Palm Hills Developments",
-          img: "https://picsum.photos/600/400?random=402",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "Solare North Coast",
-          location: "Ras El Hekma - North Coast",
-          developer: "Misr Italia Properties",
-          img: "https://picsum.photos/600/400?random=403",
-          units: [],
-        },
-        {
-          id: crypto.randomUUID(),
-          name: "Hacienda Blue",
-          location: "El Dabaa - North Coast",
-          developer: "Palm Hills Developments",
-          img: "https://picsum.photos/600/400?random=404",
-          units: [],
-        },
-      ];
-
-function loadProjectsFromLocalStorage() {
-  const raw = localStorage.getItem("projectsData");
-  let stored = [];
-
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) stored = parsed;
-    } catch (e) {
-      console.warn("projectsData corrupted, using defaults", e);
-      stored = [];
+    if (window.__user) {
+        await start();
+    } else {
+        const checkAuth = setInterval(async () => {
+            if (window.__user) {
+                clearInterval(checkAuth);
+                await start();
+            }
+        }, 50);
+        setTimeout(() => {
+            clearInterval(checkAuth);
+            if (!window.__user) window.location.href = `${BASE_URL}/login.html`;
+        }, 5000);
     }
-  }
-
-  // ✅ defaults FIRST, but if stored has same project name, keep stored data //
-  const merged = defaultProjects.map((dp) => {
-    const match = stored.find(
-      (sp) =>
-        (sp.name || "").trim().toLowerCase() ===
-        (dp.name || "").trim().toLowerCase()
-    );
-    return match
-      ? { ...dp, ...match, units: match.units || dp.units || [] }
-      : dp;
-  });
-
-  // add any extra stored projects not in defaults //
-  stored.forEach((sp) => {
-    const exists = merged.some(
-      (p) =>
-        (p.name || "").trim().toLowerCase() ===
-        (sp.name || "").trim().toLowerCase()
-    );
-    if (!exists) merged.push(sp);
-  });
-
-  localStorage.setItem("projectsData", JSON.stringify(merged));
-  return merged;
 }
 
-let projects = loadProjectsFromLocalStorage();
-
-// دالة لحفظ البيانات في localStorage
-function saveProjectsToLocalStorage() {
-  localStorage.setItem("projectsData", JSON.stringify(projects));
+// ── Load All Data ──────────────────────────────────────────
+async function loadAdminDashboard() {
+    try {
+        const res = await fetch(`${BASE_URL}/api/dashboard/admin_stats.php`, { credentials: 'include' });
+        const result = await res.json();
+        
+        if (result.success) {
+            const d = result.data;
+            dashboardData = d;
+            
+            renderKpis(d.kpis);
+            renderListings(d.listings); // Top Listings (Units)
+            renderRevenueChart(d.revenue_stats);
+            renderActivities(d.activities);
+            renderPerformance(d.performance);
+            renderNotifications(d.notifications);
+            
+            await loadProjects();
+        }
+    } catch (err) {
+        console.error("Dashboard error:", err);
+    }
 }
 
-let currentProjectId = null; // لاستخدامه في مودال الوحدات
-const projectsGrid = document.getElementById("projectsGrid");
-const modalUnitsContainer = document.getElementById("modalUnitsContainer");
-const unitsModalLabel = document.getElementById("unitsModalLabel");
+async function loadProjects() {
+    try {
+        const res = await fetch(`${BASE_URL}/api/projects/list.php`, { credentials: 'include' });
+        const result = await res.json();
+        if (result.success) {
+            dashboardData.projects = result.data;
+            renderProjectsGrid(result.data);
+        }
+    } catch (err) {
+        console.error(err);
+    }
+}
 
-const unitsModal = new bootstrap.Modal(document.getElementById("unitsModal"));
-const projectFormModal = new bootstrap.Modal(
-  document.getElementById("projectFormModal")
-);
-const unitFormModal = new bootstrap.Modal(
-  document.getElementById("unitFormModal")
-);
+// ── Rendering Functions ────────────────────────────────────
 
-// ====== Summary Metrics Update ======
-function updateSummaryMetrics() {
-  let totalAvailable = 0;
-  let totalSold = 0;
-  let totalPending = 0;
-  let totalAll = 0;
+function renderKpis(k) {
+    if (!k) return;
+    document.getElementById("totalProjectsKpi").textContent = k.projects || 0;
+    document.getElementById("totalUnitsKpi").textContent = k.units || 0;
+    document.getElementById("soldUnitsKpi").textContent = k.sold || 0;
+    document.getElementById("pendingUnitsKpi").textContent = k.pending || 0;
+}
 
-  projects.forEach((project) => {
-    (project.units || []).forEach((unit) => {
-      totalAll++; // ✅ ALWAYS count the unit
+// Top Listings (Properties Style - Scaled Down)
+function renderListings(listings) {
+    const grid = document.getElementById("listingsGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    
+    if (!listings || !listings.length) {
+        grid.innerHTML = '<p class="text-muted small p-4">No listings found.</p>';
+        return;
+    }
 
-      const status = (unit.status || "").trim().toLowerCase();
-      if (status === "available") totalAvailable++;
-      else if (status === "sold") totalSold++;
-      else if (status === "pending") totalPending++;
+    listings.forEach(u => {
+        const status = (u.status || "available").toLowerCase();
+        const imgSrc = getFullUrl(u.image);
+
+        const card = document.createElement("div");
+        card.className = "dash-unit-card";
+        card.innerHTML = `
+            <div class="dash-unit-img-box">
+                <img src="${imgSrc}" class="dash-unit-img" alt="${u.name}" onerror="this.src='${PLACEHOLDER_IMAGE}'">
+                <span class="dash-unit-status st-${status}">${u.status}</span>
+            </div>
+            <div class="dash-unit-body">
+                <h6 class="dash-unit-title">${u.name}</h6>
+                <div class="dash-unit-proj"><i class="fas fa-building me-1"></i> ${u.project_name || "Standalone"}</div>
+                <div class="dash-unit-specs">
+                    <span>${u.area_sqm || 0}</span>m² | <span>${u.rooms || 0}</span>R | <span>${u.bathrooms || 0}</span>B
+                </div>
+                <div class="dash-unit-footer">
+                    <div class="dash-unit-price">EGP ${Number(u.price).toLocaleString()}</div>
+                    <button class="btn-dash-view-gold" onclick="location.href='property.html?unit_id=${u.id}'">Details</button>
+                </div>
+            </div>
+        `;
+        grid.appendChild(card);
     });
-  });
-
-  document.getElementById("unitsAvailableCount").textContent = totalAvailable;
-  document.getElementById("unitsSoldCount").textContent = totalSold;
-  document.getElementById("unitsPendingCount").textContent = totalPending;
-  document.getElementById("unitsAllCount").textContent = totalAll; // ✅ real total
-
-  saveProjectsToLocalStorage();
 }
 
-// ====== Render Projects (FEATURED on Dashboard) ======
-const FEATURED_PROJECTS_LIMIT = 6;
+// Portfolio Projects (Properties Style - Scaled Down)
+function renderProjectsGrid(projects) {
+    const grid = document.getElementById("projectsGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
 
-function renderProjects({ limit = null } = {}) {
-  // ✅ if no limit passed AND we are on dashboard page → force featured limit
-  if (
-    limit == null &&
-    window.location.pathname.toLowerCase().includes("dashbord")
-  ) {
-    limit = FEATURED_PROJECTS_LIMIT;
-  }
+    if (!projects || !projects.length) {
+        renderEmptyState(grid);
+        injectFloatingQuickActions();
+        return;
+    }
 
-  projectsGrid.innerHTML = "";
+    projects.forEach(p => {
+        const imgSrc = getFullUrl(p.cover_image_path);
+        const col = document.createElement("div");
+        col.className = "col-xl-4 col-lg-6 col-md-6"; // 3 per row on XL, 2 on LG/MD
+        col.innerHTML = `
+            <div class="dash-proj-card" onclick="location.href='project-units.html?id=${p.id}'">
+                <img src="${imgSrc}" class="dash-proj-img" alt="${p.name}" onerror="this.src='${PLACEHOLDER_IMAGE}'">
+                <div class="dash-proj-body">
+                    <div class="dash-proj-header">
+                        <div>
+                            <h6 class="dash-proj-name">${p.name}</h6>
+                            <p class="dash-proj-loc"><i class="fas fa-map-marker-alt me-1"></i> ${p.location || "N/A"}</p>
+                        </div>
+                    </div>
+                    <div class="dash-proj-badges">
+                        <span class="dash-proj-badge">Units: ${p.units_count || 0}</span>
+                        <span class="dash-proj-badge avail">Avail: ${p.available_count || 0}</span>
+                    </div>
+                    <div class="dash-proj-footer">
+                        <div class="btn-dash-action btn-dash-edit" onclick="event.stopPropagation(); openProjectForm(${p.id})">Edit</div>
+                        <div class="btn-dash-action btn-dash-delete" onclick="event.stopPropagation(); deleteProject(${p.id})">Delete</div>
+                    </div>
+                </div>
+            </div>
+        `;
+        grid.appendChild(col);
+    });
+}
 
-  const list = limit ? projects.slice(0, limit) : projects;
+function getFullUrl(path) {
+    if (!path) return PLACEHOLDER_IMAGE;
+    if (path.startsWith("http")) return path;
+    return `${BASE_URL}/${path}`;
+}
 
-  list.forEach((p) => {
-    const col = document.createElement("div");
-    col.className = "col-6 col-sm-4 col-md-3 col-lg-2";
+// ── Chart, Activities, etc ─────────────────────────────────
 
-    col.innerHTML = `
-      <article class="project-card" data-id="${
-        p.id
-      }" tabindex="0" aria-label="Project ${p.name}">
-        <img src="${p.img}" alt="${
-      p.name
-    }" class="project-image" loading="lazy" onerror="this.style.display='none';" />
-        <div class="project-info">
-          <h6>${p.name}</h6>
-          <span>${(p.units || []).length} units</span>
-          <div class="project-actions">
-            <button class="btn btn-sm btn-outline-light" data-action="addUnit"><i class="bi bi-plus-lg"></i> Unit</button>
-            <button class="btn btn-sm btn-outline-warning" data-action="editProject"><i class="bi bi-pencil"></i></button>
-            <button class="btn btn-sm btn-outline-danger" data-action="deleteProject"><i class="bi bi-trash"></i></button>
+function renderRevenueChart(stats) {
+    const canvas = document.getElementById('revenueChart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (revenueChart) revenueChart.destroy();
+    if (!stats || !stats.length) return;
+
+    const isLight = document.documentElement.classList.contains("light-theme");
+    const gridColor = isLight ? "rgba(0,0,0,0.05)" : "rgba(255,255,255,0.05)";
+    const textColor = isLight ? "#444" : "#888";
+
+    revenueChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: stats.map(s => s.month),
+            datasets: [{
+                label: 'Revenue (EGP)',
+                data: stats.map(s => s.value),
+                backgroundColor: '#d4af37',
+                borderRadius: 8,
+                barThickness: 20
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, font: { size: 10 } } },
+                x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 } } }
+            }
+        }
+    });
+}
+
+function renderActivities(acts) {
+    const list = document.getElementById("activitiesList");
+    if (!list) return;
+    list.innerHTML = "";
+    if (!acts || !acts.length) {
+        list.innerHTML = '<p class="text-muted small">No recent activity.</p>';
+        return;
+    }
+    acts.forEach(a => {
+        const iconClass = { deal: "fa-handshake text-warning", unit: "fa-home text-info", project: "fa-city text-primary" }[a.type] || "fa-bell text-gold";
+        list.innerHTML += `
+            <div class="activity-item">
+                <div class="activity-icon"><i class="fas ${iconClass}"></i></div>
+                <div class="activity-info">
+                    <div class="activity-title">${a.title}</div>
+                    <div class="activity-time">${timeAgo(a.created_at)}</div>
+                </div>
+            </div>`;
+    });
+}
+
+function renderPerformance(agents) {
+    const list = document.getElementById("performanceList");
+    if (!list) return;
+    list.innerHTML = "";
+    if (!agents || !agents.length) {
+        list.innerHTML = '<p class="text-muted small">No agent data yet.</p>';
+        return;
+    }
+    agents.forEach((a, i) => {
+        list.innerHTML += `
+            <div class="perf-card">
+                <div class="perf-rank">${i + 1}</div>
+                <img src="${a.avatar_path || 'https://i.pravatar.cc/32'}" class="rounded-circle" width="32" height="32">
+                <div class="perf-name">
+                    <div>${a.name}</div>
+                    <div class="text-muted" style="font-size:0.7rem;">${a.job_title || 'Agent'}</div>
+                </div>
+                <div class="perf-value">
+                    <div>${a.deals_count} deals</div>
+                    <div style="font-size:0.7rem;">EGP ${Number(a.total_revenue).toLocaleString()}</div>
+                </div>
+            </div>`;
+    });
+}
+
+function renderNotifications(notifs) {
+    const list = document.getElementById("notificationsList");
+    if (!list) return;
+    list.innerHTML = "";
+    if (!notifs || !notifs.length) {
+        list.innerHTML = '<p class="text-muted small text-center py-2">No new alerts.</p>';
+        return;
+    }
+    notifs.forEach(n => {
+        list.innerHTML += `
+            <div class="notif-item">
+                <div class="notif-avatar">${n.title.charAt(0)}</div>
+                <div class="notif-body">
+                    <div class="notif-text">${n.body.substring(0, 45)}...</div>
+                    <div class="notif-meta">${timeAgo(n.created_at)}</div>
+                </div>
+            </div>`;
+    });
+}
+
+// ── CRUD Helpers ───────────────────────────────────────────
+
+window.openProjectForm = (id = null) => {
+    currentProjectId = id;
+    const modal = new bootstrap.Modal(document.getElementById("projectFormModal"));
+    if (id) {
+        const p = dashboardData.projects.find(x => x.id == id);
+        document.getElementById("projectName").value = p.name || "";
+        document.getElementById("projectLocation").value = p.location || "";
+        document.getElementById("projectDesc").value = p.description || "";
+        document.getElementById("projectImg").value = p.cover_image_path || "";
+        const prev = document.getElementById("projectImgPreview");
+        if (p.cover_image_path) {
+            prev.src = p.cover_image_path.startsWith("http") ? p.cover_image_path : `${BASE_URL}/${p.cover_image_path}`;
+            prev.style.display = "block";
+        } else prev.style.display = "none";
+    } else {
+        document.getElementById("projectName").value = "";
+        document.getElementById("projectLocation").value = "";
+        document.getElementById("projectDesc").value = "";
+        document.getElementById("projectImg").value = "";
+        document.getElementById("projectImgPreview").style.display = "none";
+    }
+    modal.show();
+};
+
+window.saveProject = async () => {
+    const payload = {
+        id: currentProjectId || undefined,
+        name: document.getElementById("projectName").value.trim(),
+        location: document.getElementById("projectLocation").value.trim(),
+        description: document.getElementById("projectDesc").value.trim(),
+        cover_image_path: document.getElementById("projectImg").value.trim()
+    };
+    if (!payload.name) return;
+    const endpoint = currentProjectId ? `${BASE_URL}/api/projects/update.php` : `${BASE_URL}/api/projects/create.php`;
+    const res = await fetch(endpoint, {
+        method: currentProjectId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': window.__csrfToken },
+        credentials: 'include',
+        body: JSON.stringify(payload)
+    });
+    const result = await res.json();
+    if (result.success) {
+        bootstrap.Modal.getInstance(document.getElementById("projectFormModal")).hide();
+        await loadAdminDashboard();
+    }
+};
+
+window.deleteProject = async (id) => {
+    if (!confirm("Are you sure you want to delete this project and all its units? This action cannot be undone.")) return;
+    
+    try {
+        const res = await fetch(`${BASE_URL}/api/projects/delete.php?id=${id}`, {
+            method: 'DELETE',
+            headers: { 'X-CSRF-TOKEN': window.__csrfToken },
+            credentials: 'include'
+        });
+        const result = await res.json();
+        if (result.success) {
+            await loadAdminDashboard();
+        } else {
+            alert(result.message || "Failed to delete project.");
+        }
+    } catch (err) {
+        console.error(err);
+        alert("An error occurred while deleting the project.");
+    }
+};
+
+window.openUnitsModal = async (projectId) => {
+    currentProjectId = projectId;
+    const res = await fetch(`${BASE_URL}/api/units/list.php?project_id=${projectId}`, { credentials: 'include' });
+    const result = await res.json();
+    if (result.success) {
+        const container = document.getElementById("modalUnitsContainer");
+        container.innerHTML = "";
+        result.data.forEach(u => {
+            container.innerHTML += `
+                <div class="col-md-4">
+                    <div class="bg-black p-3 rounded border border-secondary text-center">
+                        <div class="text-gold fw-bold">${u.name}</div>
+                        <div class="small text-muted mb-2">${u.type} - ${u.status}</div>
+                        <div class="gold fw-bold">EGP ${Number(u.price).toLocaleString()}</div>
+                        <button class="btn btn-sm btn-outline-gold w-100 mt-2" onclick="location.href='property.html?unit_id=${u.id}'">View</button>
+                    </div>
+                </div>`;
+        });
+        new bootstrap.Modal(document.getElementById("unitsModal")).show();
+    }
+};
+
+
+function setupEventListeners() {
+    // Logout handled globally in auth-utils.js
+}
+
+function timeAgo(date) {
+    if (!date) return "";
+    const seconds = Math.floor((new Date() - new Date(date)) / 1000);
+    if (seconds < 60) return "just now";
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return minutes + "m ago";
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return hours + "h ago";
+    return Math.floor(hours / 24) + "d ago";
+}
+
+// ── Empty State: Guided Onboarding UI ─────────────────────
+function renderEmptyState(grid) {
+  grid.innerHTML = `
+    <div class="col-12">
+      <!-- Hero Onboarding Card -->
+      <div class="onboarding-hero">
+        <div class="onboarding-glow"></div>
+        <div class="onboarding-inner">
+          <div class="onboarding-icon-wrap">
+            <i class="fas fa-city"></i>
+          </div>
+          <h2 class="onboarding-title">Welcome to <span>FINDORA</span></h2>
+          <p class="onboarding-sub">Your real estate command center. Start by creating your first project and adding units to manage everything in one place.</p>
+
+          <!-- Quick Start Steps -->
+          <div class="quickstart-steps">
+            <div class="qs-step completed" onclick="openProjectForm()">
+              <div class="qs-num">1</div>
+              <div class="qs-content">
+                <div class="qs-label">Create your first project</div>
+                <div class="qs-desc">Add a compound or development with name, location & cover image</div>
+              </div>
+              <div class="qs-arrow"><i class="fas fa-chevron-right"></i></div>
+            </div>
+            <div class="qs-step" onclick="document.getElementById('importExcelBtn')?.click()">
+              <div class="qs-num">2</div>
+              <div class="qs-content">
+                <div class="qs-label">Import from Excel</div>
+                <div class="qs-desc">Bulk-import projects & units from your existing spreadsheets</div>
+              </div>
+              <div class="qs-arrow"><i class="fas fa-chevron-right"></i></div>
+            </div>
+            <div class="qs-step qs-disabled">
+              <div class="qs-num">3</div>
+              <div class="qs-content">
+                <div class="qs-label">Add units to your project</div>
+                <div class="qs-desc">Manage apartments, villas, offices with full details & status tracking</div>
+              </div>
+              <div class="qs-arrow"><i class="fas fa-lock" style="color:#555;font-size:.85rem;"></i></div>
+            </div>
+          </div>
+
+          <div class="onboarding-cta-row">
+            <button class="onboarding-cta-primary" onclick="openProjectForm()">
+              <i class="fas fa-plus-circle"></i> Create First Project
+            </button>
+            <button class="onboarding-cta-secondary" onclick="document.getElementById('importExcelBtn')?.click()">
+              <i class="fas fa-file-excel"></i> Import from Excel
+            </button>
           </div>
         </div>
-      </article>
-    `;
-    projectsGrid.appendChild(col);
+      </div>
 
-    // Click handlers
-    const card = col.querySelector(".project-card");
-    card.addEventListener("click", (e) => {
-      const actionBtn = e.target.closest("button[data-action]");
-      if (actionBtn) return;
-      const id = card.getAttribute("data-id");
-      openUnitsModal(id);
-    });
+      <!-- Skeleton Preview Cards Label -->
+      <div class="skeleton-label">
+        <div class="skeleton-label-line"></div>
+        <span>Preview — this is what your projects will look like</span>
+        <div class="skeleton-label-line"></div>
+      </div>
 
-    // Action buttons
-    const addUnitBtn = col.querySelector('button[data-action="addUnit"]');
-    const editBtn = col.querySelector('button[data-action="editProject"]');
-    const delBtn = col.querySelector('button[data-action="deleteProject"]');
-
-    addUnitBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const id = card.getAttribute("data-id");
-      currentProjectId = id;
-      openUnitForm();
-    });
-
-    editBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const id = card.getAttribute("data-id");
-      openProjectForm(id);
-    });
-
-    delBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const id = card.getAttribute("data-id");
-      deleteProject(id);
-    });
-  });
-
-  // If we are limiting (dashboard), add a "View All Projects" card
-  if (limit && projects.length > limit) {
-    const moreCol = document.createElement("div");
-    moreCol.className = "col-6 col-sm-4 col-md-3 col-lg-2";
-
-    projectsGrid.appendChild(moreCol);
-  }
-}
-
-// ====== Init render ======
-renderProjects({ limit: FEATURED_PROJECTS_LIMIT });
-updateSummaryMetrics();
-
-// ====== Units Modal & rendering ======
-function openUnitsModal(projectId) {
-  currentProjectId = projectId;
-  const project = projects.find((p) => p.id === projectId);
-  unitsModalLabel.textContent = `Units in ${project.name}`;
-  renderUnits();
-  unitsModal.show();
-}
-
-function renderUnits() {
-  const project = projects.find((p) => p.id === currentProjectId);
-  modalUnitsContainer.innerHTML = "";
-
-  if (!project || project.units.length === 0) {
-    modalUnitsContainer.innerHTML =
-      '<p class="text-center text-muted">No units found for this project.</p>';
-    return;
-  }
-  function deleteUnit(unitId) {
-    if (!currentProjectId) return;
-
-    const project = projects.find((p) => p.id === currentProjectId);
-    if (!project) return;
-
-    const unit = project.units.find((u) => u.id === unitId);
-    if (!unit) return;
-
-    const ok = confirm(`Are you sure you want to delete "${unit.name}"?`);
-    if (!ok) return;
-
-    // remove unit
-    project.units = project.units.filter((u) => u.id !== unitId);
-
-    // save + refresh UI
-    saveProjectsToLocalStorage();
-    renderUnits();
-    renderProjects({ limit: FEATURED_PROJECTS_LIMIT });
-    updateSummaryMetrics(); // updates summary counters
-  }
-
-  project.units.forEach((unit) => {
-    const col = document.createElement("div");
-    col.className = "col-12 col-sm-6 col-md-4 col-lg-3";
-    col.innerHTML = `
-          <div class="card bg-secondary text-light mb-3 shadow-sm">
-            <img src="${
-              unit.img ||
-              (unit.images && unit.images.length > 0
-                ? unit.images[0]
-                : "https://picsum.photos/300/200")
-            }" class="card-img-top" alt="${unit.name}">
-            <div class="card-body">
-              <h5 class="card-title">${unit.name}</h5>
-              <p class="card-text mb-1">Type: ${unit.type || "-"}</p>
-              <p class="card-text mb-1">Area: ${unit.area || "-"}</p>
-              <p class="card-text mb-1">Rooms: ${unit.rooms ?? "-"}</p>
-              <p class="card-text mb-1">Price: ${unit.price || "-"}</p>
-              <p class="card-text mb-1">Payment: ${unit.payment || "-"}</p>
-              <p class="card-text mb-1">Delivery: ${unit.delivery || "-"}</p>
-              <p class="card-text mb-1">Status: ${unit.status || "-"}</p>
-              ${unit.desc ? `<p class="card-text small">${unit.desc}</p>` : ""}
-              <div class="d-flex gap-2 mt-2">
-                <button class="btn btn-sm btn-warning" data-unit="${
-                  unit.id
-                }"><i class="bi bi-pencil"></i> Edit</button>
-                <button class="btn btn-sm btn-danger" data-del="${
-                  unit.id
-                }"><i class="bi bi-trash"></i> Delete</button>
+      <!-- Skeleton / Ghost Cards -->
+      <div class="row g-3 skeleton-cards-row">
+        ${[
+          { name: "Al Nakheel Compound", loc: "New Cairo", units: 48, avail: 22 },
+          { name: "Marina Heights", loc: "North Coast", units: 120, avail: 67 },
+          { name: "Business District", loc: "6th of October", units: 35, avail: 10 }
+        ].map((p, i) => `
+          <div class="col-md-6 col-lg-4">
+            <div class="skeleton-card" style="animation-delay:${i * 0.15}s">
+              <div class="skeleton-img">
+                <div class="skeleton-shimmer"></div>
+                <div class="skeleton-overlay">
+                  <i class="fas fa-building"></i>
+                </div>
+                <div class="skeleton-badge-row">
+                  <span class="skeleton-badge">${p.units} Units</span>
+                  <span class="skeleton-badge avail">${p.avail} Available</span>
+                </div>
+              </div>
+              <div class="skeleton-body">
+                <div class="skeleton-name">${p.name}</div>
+                <div class="skeleton-loc"><i class="fas fa-map-marker-alt"></i> ${p.loc}</div>
+                <div class="skeleton-desc-line"></div>
+                <div class="skeleton-desc-line short"></div>
+                <div class="skeleton-actions">
+                  <div class="skeleton-btn-ghost gold">View</div>
+                  <div class="skeleton-btn-ghost outline">Edit</div>
+                  <div class="skeleton-btn-ghost red">Delete</div>
+                </div>
+              </div>
+              <div class="skeleton-blur-overlay">
+                <span>Your project here</span>
               </div>
             </div>
           </div>
-        `;
-    modalUnitsContainer.appendChild(col);
+        `).join("")}
+      </div>
+    </div>
+  `;
 
-    // Edit / Delete handlers
-    col.querySelector("[data-unit]").addEventListener("click", () => {
-      openUnitForm(unit.id);
-      if (unit.status === "Sold" || unit.status === "Pending") {
-        // updateEmployeeDealCount('some-employee-id', unit.price);
-      }
-    });
-    col
-      .querySelector("[data-del]")
-      .addEventListener("click", () => deleteUnit(unit.id));
-  });
+  injectOnboardingStyles();
 }
 
-// ====== Project CRUD ======
-document
-  .getElementById("addProjectBtn")
-  .addEventListener("click", () => openProjectForm());
+// ── Inject Onboarding CSS ──────────────────────────────────
+function injectOnboardingStyles() {
+  if (document.getElementById("onboarding-styles")) return;
+  const style = document.createElement("style");
+  style.id = "onboarding-styles";
+  style.textContent = `
+    /* Hero Card */
+    .onboarding-hero {
+      position: relative;
+      background: #141414;
+      border: 1px solid rgba(212,175,55,.25);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 2.5rem;
+    }
+    .onboarding-glow {
+      position: absolute;
+      top: -80px; left: 50%;
+      transform: translateX(-50%);
+      width: 500px; height: 300px;
+      background: radial-gradient(ellipse, rgba(212,175,55,.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .onboarding-inner {
+      position: relative;
+      padding: 2.5rem 2rem 2rem;
+      text-align: center;
+    }
+    .onboarding-icon-wrap {
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, rgba(212,175,55,.2), rgba(212,175,55,.05));
+      border: 1.5px solid rgba(212,175,55,.35);
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; color: #d4af37;
+      margin: 0 auto 1.2rem;
+      animation: floatIcon 3s ease-in-out infinite;
+    }
+    @keyframes floatIcon {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .onboarding-title {
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      font-weight: 800;
+      color: #ffffffff;
+      margin-bottom: .6rem;
+      letter-spacing: -0.5px;
+    }
+    .onboarding-title span { color: #d4af37; }
+    .onboarding-sub {
+      color: #ffffffff;
+      font-size: .95rem;
+      max-width: 540px;
+      margin: 0 auto 2rem;
+      line-height: 1.6;
+    }
 
-function openProjectForm(id = null) {
-  const title = document.getElementById("projectFormTitle");
-  const projectId = document.getElementById("projectId");
-  const name = document.getElementById("projectName");
-  const locationInput = document.getElementById("projectLocation");
-  const img = document.getElementById("projectImg");
-  const imgFile = document.getElementById("projectImgFile");
-  const imgPreview = document.getElementById("projectImgPreview");
+    /* Quick Start Steps */
+    .quickstart-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 560px;
+      margin: 0 auto 2rem;
+      text-align: left;
+    }
+    .qs-step {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      background: #1a1a1a;
+      border: 1px solid rgba(212,175,55,.15);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all .25s;
+    }
+    .qs-step:hover:not(.qs-disabled) {
+      border-color: #d4af37;
+      background: rgba(212,175,55,.06);
+      transform: translateX(4px);
+    }
+    .qs-step.qs-disabled { opacity: .45; cursor: not-allowed; }
+    .qs-num {
+      width: 34px; height: 34px; min-width: 34px;
+      background: rgba(212,175,55,.15);
+      border: 1.5px solid rgba(212,175,55,.4);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: .85rem; color: #d4af37;
+    }
+    .qs-step.completed .qs-num {
+      background: rgba(212,175,55,.25);
+      border-color: #d4af37;
+    }
+    .qs-content { flex: 1; }
+    .qs-label { font-weight: 700; font-size: .9rem; color: #fff; margin-bottom: 2px; }
+    .qs-desc { font-size: .78rem; color: #777; }
+    .qs-arrow { color: #d4af37; font-size: .8rem; }
 
-  if (id) {
-    const p = projects.find((pr) => pr.id === id);
-    title.textContent = "Edit Project";
-    projectId.value = p.id;
-    name.value = p.name;
-    locationInput.value = p.location || "";
-    img.value = p.img || "";
-    imgPreview.src = p.img || "/placeholder.svg";
-    imgPreview.style.display = p.img ? "block" : "none";
-    imgFile.value = "";
-  } else {
-    title.textContent = "Add Project";
-    projectId.value = "";
-    name.value = "";
-    locationInput.value = "";
-    img.value = "";
-    imgPreview.src = "/placeholder.svg";
-    imgPreview.style.display = "none";
-    imgFile.value = "";
-  }
+    /* CTA Row */
+    .onboarding-cta-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .onboarding-cta-primary {
+      background: #d4af37;
+      color: #000;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      padding: .8rem 1.8rem;
+      font-size: .95rem;
+      cursor: pointer;
+      transition: all .25s;
+      display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 4px 20px rgba(212,175,55,.3);
+    }
+    .onboarding-cta-primary:hover {
+      background: #ffc107;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 28px rgba(212,175,55,.45);
+    }
+    .onboarding-cta-secondary {
+      background: transparent;
+      color: #d4af37;
+      font-weight: 600;
+      border: 1.5px solid #d4af37;
+      border-radius: 12px;
+      padding: .8rem 1.8rem;
+      font-size: .95rem;
+      cursor: pointer;
+      transition: all .25s;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .onboarding-cta-secondary:hover {
+      background: rgba(212,175,55,.1);
+      transform: translateY(-3px);
+    }
 
-  projectFormModal.show();
+    /* Skeleton Label */
+    .skeleton-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1.2rem;
+      font-size: .78rem;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .skeleton-label-line { flex: 1; height: 1px; background: #2a2a2a; }
+
+    /* Skeleton Cards */
+    .skeleton-card {
+      position: relative;
+      background: #141414;
+      border: 1px solid #222;
+      border-radius: 14px;
+      overflow: hidden;
+      animation: fadeInUp .5s ease-out both;
+    }
+    .skeleton-img {
+      position: relative;
+      height: 170px;
+      background: #1a1a1a;
+      overflow: hidden;
+    }
+    .skeleton-shimmer {
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(212,175,55,.06) 50%, transparent 100%);
+      animation: shimmer 2.2s ease-in-out infinite;
+      background-size: 200% 100%;
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton-overlay {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; color: #2a2a2a;
+    }
+    .skeleton-badge-row {
+      position: absolute;
+      bottom: 8px; left: 8px;
+      display: flex; gap: 6px;
+    }
+    .skeleton-badge {
+      background: rgba(0,0,0,.6);
+      color: #666;
+      font-size: .72rem;
+      padding: 3px 8px;
+      border-radius: 20px;
+      border: 1px solid #333;
+    }
+    .skeleton-badge.avail { color: #3a7a3a; border-color: #2a4a2a; }
+    .skeleton-body { padding: 1rem; }
+    .skeleton-name { color: #444; font-weight: 700; font-size: .95rem; margin-bottom: .3rem; }
+    .skeleton-loc { color: #333; font-size: .78rem; margin-bottom: .6rem; }
+    .skeleton-loc i { color: #3a3a2a; margin-right: 4px; }
+    .skeleton-desc-line {
+      height: 10px; background: #222; border-radius: 6px; margin-bottom: 6px;
+    }
+    .skeleton-desc-line.short { width: 60%; }
+    .skeleton-actions { display: flex; gap: 6px; margin-top: .8rem; }
+    .skeleton-btn-ghost {
+      flex: 1; padding: 7px 0; border-radius: 8px;
+      font-size: .78rem; font-weight: 700;
+      text-align: center; opacity: .35;
+    }
+    .skeleton-btn-ghost.gold { background: #d4af37; color: #000; }
+    .skeleton-btn-ghost.outline { border: 1.5px solid #d4af37; color: #d4af37; }
+    .skeleton-btn-ghost.red { border: 1.5px solid #ff4500; color: #ff4500; }
+
+    /* Blur overlay on skeleton cards */
+    .skeleton-blur-overlay {
+      position: absolute; inset: 0;
+      background: rgba(10,10,10,.55);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .8rem;
+      color: rgba(212,175,55,.5);
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* Floating Quick Actions */
+    .fqa-panel {
+      position: fixed;
+      bottom: 28px; right: 24px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .fqa-items {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      transition: all .3s;
+    }
+    .fqa-items.hidden { opacity: 0; pointer-events: none; transform: translateY(10px); }
+    .fqa-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #1a1a1a;
+      border: 1px solid rgba(212,175,55,.3);
+      border-radius: 50px;
+      padding: 9px 16px;
+      cursor: pointer;
+      color: #fff;
+      font-size: .82rem;
+      font-weight: 600;
+      transition: all .2s;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0,0,0,.4);
+    }
+    .fqa-item:hover {
+      border-color: #d4af37;
+      background: rgba(212,175,55,.1);
+      transform: translateX(-4px);
+    }
+    .fqa-item i { color: #d4af37; width: 16px; text-align: center; }
+    .fqa-trigger {
+      width: 52px; height: 52px;
+      background: #d4af37;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 1.3rem;
+      color: #000;
+      border: none;
+      box-shadow: 0 4px 20px rgba(212,175,55,.4);
+      transition: all .25s;
+    }
+    .fqa-trigger:hover { background: #ffc107; transform: scale(1.08); }
+    .fqa-trigger.open { transform: rotate(45deg); }
+    .fqa-trigger.open:hover { transform: rotate(45deg) scale(1.08); }
+
+    @media (max-width: 576px) {
+      .onboarding-inner { padding: 1.5rem 1rem; }
+      .quickstart-steps { max-width: 100%; }
+      .fqa-panel { bottom: 16px; right: 14px; }
+    }
+  `;
+  document.head.appendChild(style);
 }
 
-document.getElementById("saveProjectBtn").addEventListener("click", () => {
-  const id = document.getElementById("projectId").value;
-  const name = document.getElementById("projectName").value.trim();
-  const location = document.getElementById("projectLocation").value.trim();
-  const img = document.getElementById("projectImg").value.trim();
+// ── Floating Quick Actions (always visible) ────────────────
+function injectFloatingQuickActions() {
+  if (document.getElementById("fqa-panel")) return;
 
-  if (!name) {
-    alert("Project Name cannot be empty.");
-    return;
-  }
+  const panel = document.createElement("div");
+  panel.id = "fqa-panel";
+  panel.className = "fqa-panel";
+  panel.innerHTML = `
+    <div class="fqa-items hidden" id="fqaItems">
+      <div class="fqa-item" onclick="openProjectForm(); toggleFQA()">
+        <i class="fas fa-plus-circle"></i> Add Project
+      </div>
+      <div class="fqa-item" onclick="document.getElementById('importExcelBtn')?.click(); toggleFQA()">
+        <i class="fas fa-file-excel"></i> Import Excel
+      </div>
+    </div>
+    <button class="fqa-trigger" id="fqaTrigger" onclick="toggleFQA()" title="Quick Actions">
+      <i class="fas fa-plus"></i>
+    </button>
+  `;
+  document.body.appendChild(panel);
 
-  if (id) {
-    const p = projects.find((pr) => pr.id === id);
-    if (p) {
-      p.name = name;
-      p.location = location;
-      p.img = img || p.img;
-    }
-  } else {
-    if (projects.some((p) => p.name === name)) {
-      alert("A project with this name already exists.");
-      return;
-    }
-    projects.push({
-      id: crypto.randomUUID(),
-      name,
-      location,
-      img: img || "",
-      units: [],
-    });
-    addNotification(
-      "project",
-      `Project "${name}" created successfully!`,
-      `New project added to the system.`
-    );
-  }
-
-  localStorage.setItem("projectsData", JSON.stringify(projects));
-  projectFormModal.hide();
-  renderProjects({ limit: FEATURED_PROJECTS_LIMIT });
-  updateSummaryMetrics();
-});
-
-function deleteProject(id) {
-  if (
-    !confirm("Are you sure you want to delete this project and all its units?")
-  )
-    return;
-  projects = projects.filter((p) => p.id !== id);
-  if (currentProjectId === id) unitsModal.hide();
-  renderProjects({ limit: FEATURED_PROJECTS_LIMIT });
-  updateSummaryMetrics();
+  injectOnboardingStyles();
 }
 
-// ====== Unit CRUD ======
-document
-  .getElementById("addUnitBtn")
-  .addEventListener("click", () => openUnitForm());
-
-function openUnitForm(unitId = null) {
-  const title = document.getElementById("unitFormTitle");
-  const uid = document.getElementById("unitId");
-  const name = document.getElementById("unitName");
-  const area = document.getElementById("unitArea");
-  const rooms = document.getElementById("unitRooms");
-  const locationInput = document.getElementById("unitLocation");
-  const price = document.getElementById("unitPrice");
-  const payment = document.getElementById("unitPayment");
-  const delivery = document.getElementById("unitDelivery");
-  const status = document.getElementById("unitStatus");
-  const desc = document.getElementById("unitDesc");
-  const type = document.getElementById("unitType");
-  const imgFilesInput = document.getElementById("unitImgFiles");
-  const imgUrlsInput = document.getElementById("unitImgUrls");
-  const previewContainer = document.getElementById("unitImgPreviewContainer");
-
-  if (!currentProjectId) return;
-
-  if (unitId) {
-    const project = projects.find((p) => p.id === currentProjectId);
-    const u = project.units.find((x) => x.id === unitId);
-    if (u) {
-      title.textContent = "Edit Unit";
-      uid.value = u.id;
-      name.value = u.name || "";
-      area.value = (u.area || "").toString().replace(" m²", "");
-      rooms.value = u.rooms ?? "";
-      locationInput.value = u.location || "";
-      price.value = u.price || "";
-      payment.value = u.payment || "Cash";
-      delivery.value = u.delivery || "Immediate";
-      status.value = u.status || "Available";
-      const images = u.images || [];
-      imgUrlsInput.value = JSON.stringify(images);
-      desc.value = u.desc || "";
-      type.value = u.type || "Apartment";
-      updateImagePreview(images);
-      imgFilesInput.value = "";
-    }
-  } else {
-    title.textContent = "Add Unit";
-    uid.value = "";
-    name.value = "";
-    area.value = "";
-    rooms.value = "";
-    locationInput.value = "";
-    price.value = "";
-    payment.value = "Cash";
-    delivery.value = "Immediate";
-    status.value = "Available";
-    imgFilesInput.value = "";
-    imgUrlsInput.value = JSON.stringify([]);
-    desc.value = "";
-    type.value = "Apartment";
-    previewContainer.innerHTML = "";
-  }
-
-  unitFormModal.show();
+function toggleFQA() {
+  const items = document.getElementById("fqaItems");
+  const trigger = document.getElementById("fqaTrigger");
+  items.classList.toggle("hidden");
+  trigger.classList.toggle("open");
 }
 
-function updateImagePreview(images = []) {
-  const previewContainer = document.getElementById("unitImgPreviewContainer");
-  previewContainer.innerHTML = "";
-
-  const imageArray = Array.isArray(images) ? images : [];
-
-  if (imageArray.length === 0) {
-    previewContainer.innerHTML =
-      '<small class="text-muted">No images added yet</small>';
-    return;
-  }
-
-  imageArray.forEach((src, index) => {
-    if (!src) return;
-    const div = document.createElement("div");
-    div.style.position = "relative";
-    div.style.width = "100px";
-    div.style.height = "100px";
-    div.style.borderRadius = "8px";
-    div.style.overflow = "hidden";
-    div.style.border = "2px solid #FFC300";
-    div.style.backgroundColor = "#f0f0f0";
-
-    const img = document.createElement("img");
-    img.src = src;
-    img.style.width = "100%";
-    img.style.height = "100%";
-    img.style.objectFit = "cover";
-    img.onload = () => (img.style.opacity = "1");
-    img.onerror = () => {
-      img.style.opacity = "0.5";
-      img.title = "Failed to load image";
-    };
-    img.style.opacity = "0.7";
-    img.style.transition = "opacity 0.3s";
-
-    const removeBtn = document.createElement("button");
-    removeBtn.type = "button";
-    removeBtn.className = "btn btn-sm btn-danger";
-    removeBtn.textContent = "×";
-    removeBtn.style.position = "absolute";
-    removeBtn.style.top = "-8px";
-    removeBtn.style.right = "-8px";
-    removeBtn.style.padding = "2px 7px";
-    removeBtn.style.fontSize = "16px";
-    removeBtn.style.zIndex = "10";
-    removeBtn.onclick = () => removeImagePreview(index);
-
-    div.appendChild(img);
-    div.appendChild(removeBtn);
-    previewContainer.appendChild(div);
-  });
-}
-
-function removeImagePreview(index) {
-  const imgUrlsInput = document.getElementById("unitImgUrls");
-  let images = [];
-  try {
-    images = JSON.parse(imgUrlsInput.value || "[]");
-  } catch (e) {
-    images = [];
-  }
-  images.splice(index, 1);
-  imgUrlsInput.value = JSON.stringify(images);
-  updateImagePreview(images);
-}
-
-document.getElementById("unitImgFiles").addEventListener("change", function () {
-  const files = Array.from(this.files);
-  const urlsInput = document.getElementById("unitImgUrls");
-  let existingImages = [];
-  try {
-    existingImages = JSON.parse(urlsInput.value || "[]");
-  } catch (e) {
-    existingImages = [];
-  }
-
-  if (files.length === 0) return;
-
-  Promise.all(
-    files.map((file) => {
-      return new Promise((resolve) => {
-        if (!file.type.startsWith("image/")) {
-          console.log("[v0] Skipping non-image file:", file.name);
-          resolve(null);
-          return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = (e) => resolve(e.target.result);
-        reader.onerror = () => {
-          console.log("[v0] Error reading file:", file.name);
-          resolve(null);
-        };
-        reader.readAsDataURL(file);
-      });
-    })
-  ).then((dataUrls) => {
-    const validUrls = dataUrls.filter((u) => u !== null);
-    const allImages = [...existingImages, ...validUrls];
-    urlsInput.value = JSON.stringify(allImages);
-    updateImagePreview(allImages);
-
-    document.getElementById("unitImgFiles").value = "";
-  });
-});
-
-document.getElementById("unitImgUrls").addEventListener("input", function () {
-  let images = [];
-  try {
-    images = JSON.parse(this.value || "[]");
-  } catch (e) {
-    images = [];
-  }
-  updateImagePreview(images);
-});
-
-document.getElementById("saveUnitBtn").addEventListener("click", () => {
-  if (!currentProjectId) return;
-
-  const uid = document.getElementById("unitId").value;
-  const name = document.getElementById("unitName").value.trim();
-  const area = parseFloat(document.getElementById("unitArea").value) || 0;
-  const rooms = parseInt(document.getElementById("unitRooms").value || "0", 10);
-  const location = document.getElementById("unitLocation").value.trim();
-  const price = document.getElementById("unitPrice").value.trim();
-  const payment = document.getElementById("unitPayment").value;
-  const delivery = document.getElementById("unitDelivery").value;
-  const status = document.getElementById("unitStatus").value;
-  const desc = document.getElementById("unitDesc").value.trim();
-  const type = document.getElementById("unitType").value;
-  let images = [];
-  try {
-    images = JSON.parse(document.getElementById("unitImgUrls").value || "[]");
-  } catch (e) {
-    images = [];
-  }
-
-  if (!name) {
-    alert("Unit name is required");
-    return;
-  }
-
-  const project = projects.find((p) => p.id === currentProjectId);
-  if (!project) return;
-
-  if (uid) {
-    const u = project.units.find((x) => x.id === uid);
-    if (u) {
-      const oldStatus = u.status;
-
-      u.name = name;
-      u.area = area > 0 ? `${area} m²` : "";
-      u.rooms = rooms;
-      u.location = location;
-      u.price = price;
-      u.payment = payment;
-      u.delivery = delivery;
-      u.status = status;
-      u.img = images.length > 0 ? images[0] : u.img;
-      u.images = images;
-      u.desc = desc;
-      u.type = type;
-
-      if (oldStatus !== status) {
-        if (status === "Sold") {
-          addNotification(
-            "unit",
-            `Unit "${name}" Sold!`,
-            `Unit in ${project.name} has been sold.`
-          );
-        } else if (status === "Pending") {
-          addNotification(
-            "unit",
-            `Unit "${name}" - Deal Pending`,
-            `Unit in ${project.name} is now pending.`
-          );
-        } else if (status === "Available") {
-          addNotification(
-            "unit",
-            `Unit "${name}" Available`,
-            `Unit in ${project.name} is now available.`
-          );
-        }
-      }
-    }
-  } else {
-    project.units = project.units || [];
-
-    const normalizedNewName = name.trim().toLowerCase();
-    const exists = project.units.some(
-      (u) => (u.name || "").trim().toLowerCase() === normalizedNewName
-    );
-
-    if (exists) {
-      alert("A unit with this name already exists in this project.");
-      return;
-    }
-    project.units.push({
-      id: crypto.randomUUID(),
-      name,
-      area: area > 0 ? `${area} m²` : "",
-      rooms,
-      location,
-      price,
-      payment,
-      delivery,
-      status,
-      img: images.length > 0 ? images[0] : "",
-      images: images,
-      desc,
-      type,
-    });
-    addNotification(
-      "unit",
-      `Unit "${name}" Added`,
-      `New unit "${name}" has been added to ${project.name}.`
-    );
-  }
-
-  localStorage.setItem("projectsData", JSON.stringify(projects));
-  unitFormModal.hide();
-  renderUnits();
-  renderProjects();
-  updateSummaryMetrics();
-});
-
-// ====== Excel Import Functionality ======
-const excelFileInput = document.getElementById("excelFileInput");
-const importExcelBtn = document.getElementById("importExcelBtn");
-const loadingOverlay = document.getElementById("loadingOverlay");
-
-importExcelBtn.addEventListener("click", () => {
-  excelFileInput.click();
-});
-
-excelFileInput.addEventListener("change", (event) => {
-  const file = event.target.files[0];
-  if (file) {
-    loadingOverlay.style.display = "flex";
-    const reader = new FileReader();
-
-    reader.onload = (e) => {
-      let importSuccess = false;
-      try {
-        const data = new Uint8Array(e.target.result);
-        const workbook = XLSX.read(data, { type: "array" });
-
-        if (workbook.SheetNames.includes("Projects")) {
-          const projectsWorksheet = workbook.Sheets["Projects"];
-          const projectsJson = XLSX.utils.sheet_to_json(projectsWorksheet);
-          processProjectsFromExcel(projectsJson);
-          importSuccess = true;
-        } else {
-          alert(
-            'Excel file must contain a sheet named "Projects". Import aborted.'
-          );
-        }
-
-        if (workbook.SheetNames.includes("Units")) {
-          const unitsWorksheet = workbook.Sheets["Units"];
-          const unitsJson = XLSX.utils.sheet_to_json(unitsWorksheet);
-          processUnitsFromExcel(unitsJson);
-        }
-
-        renderProjects({ limit: FEATURED_PROJECTS_LIMIT });
-        updateSummaryMetrics();
-        if (importSuccess) {
-          alert(
-            `${
-              workbook.SheetNames.includes("Units")
-                ? "Projects and units"
-                : "Projects"
-            } imported successfully!`
-          );
-        }
-        saveProjectsToLocalStorage();
-      } catch (error) {
-        console.error("Error processing Excel file:", error);
-        alert(
-          "Error processing Excel file. Please ensure it is a valid Excel format and columns are correct."
-        );
-      } finally {
-        loadingOverlay.style.display = "none";
-        excelFileInput.value = "";
-      }
-    };
-    reader.onerror = function (error) {
-      console.error("FileReader error:", error);
-      alert("Error reading file. Please try again.");
-      loadingOverlay.style.display = "none";
-      excelFileInput.value = "";
-    };
-    reader.readAsArrayBuffer(file);
-  } else {
-    alert("Please select an Excel file to import.");
-  }
-});
-
-function processProjectsFromExcel(data) {
-  data.forEach((row) => {
-    const projectName = row["ProjectName"];
-    const projectImg = row["ProjectImage"] || "";
-
-    if (
-      !projectName ||
-      typeof projectName !== "string" ||
-      projectName.trim() === ""
-    ) {
-      console.warn(
-        "Skipping project row due to invalid or missing 'ProjectName':",
-        row
-      );
-      return;
-    }
-
-    let project = projects.find((p) => p.name === projectName);
-    if (!project) {
-      projects.push({
-        id: crypto.randomUUID(),
-        name: projectName,
-        img: projectImg,
-        units: [],
-      });
-    } else {
-      if (projectImg && !project.img) {
-        project.img = projectImg;
-      }
-    }
-  });
-}
-
-function processUnitsFromExcel(data) {
-  data.forEach((row) => {
-    const projectName = row["ProjectName"];
-    const unitName = row["UnitName"];
-    const unitArea = parseFloat(row["UnitArea"]) || 0;
-    const unitRooms = parseInt(row["UnitRooms"]) || 0;
-    const unitLocation = row["UnitLocation"] || "";
-    const unitPrice = row["UnitPrice"];
-    const unitPayment = row["UnitPayment"];
-    const unitDelivery = row["UnitDelivery"];
-    const unitStatus = row["UnitStatus"] || "Available";
-    const unitImg = row["UnitImage"] || "";
-    const unitDesc = row["UnitDescription"] || "";
-    const unitImages = row["UnitImages"];
-
-    if (
-      !projectName ||
-      typeof projectName !== "string" ||
-      projectName.trim() === ""
-    ) {
-      console.warn(
-        "Skipping unit row due to invalid or missing 'ProjectName':",
-        row
-      );
-      return;
-    }
-    if (!unitName || typeof unitName !== "string" || unitName.trim() === "") {
-      console.warn(
-        "Skipping unit row due to invalid or missing 'UnitName':",
-        row
-      );
-      return;
-    }
-
-    const project = projects.find((p) => p.name === projectName);
-    if (project) {
-      let unit = project.units.find((u) => u.name === unitName);
-
-      let parsedUnitImages = [];
-      if (unitImages && typeof unitImages === "string") {
-        parsedUnitImages = unitImages
-          .split(",")
-          .map((u) => u.trim())
-          .filter((u) => u);
-      } else if (unitImages && Array.isArray(unitImages)) {
-        parsedUnitImages = unitImages;
-      }
-
-      if (!unit) {
-        project.units.push({
-          id: crypto.randomUUID(),
-          name: unitName,
-          area: unitArea > 0 ? `${unitArea} m²` : "",
-          rooms: unitRooms,
-          location: unitLocation,
-          price: unitPrice || "",
-          payment: unitPayment || "Cash",
-          delivery: unitDelivery || "Immediate",
-          status: unitStatus,
-          img: parsedUnitImages.length > 0 ? parsedUnitImages[0] : unitImg,
-          images: parsedUnitImages,
-          desc: unitDesc,
-        });
-      } else {
-        unit.area = unitArea > 0 ? `${unitArea} m²` : unit.area;
-        unit.rooms = unitRooms;
-        unit.location = unitLocation || unit.location;
-        unit.price = unitPrice || unit.price;
-        unit.payment = unitPayment || unit.payment;
-        unit.delivery = unitDelivery || unit.delivery;
-        unit.status = unitStatus || unit.status;
-        if (parsedUnitImages.length > 0) {
-          unit.img = parsedUnitImages[0];
-          unit.images = parsedUnitImages;
-        }
-        unit.desc = unitDesc || unit.desc;
-      }
-    } else {
-      console.warn(
-        `Project "${projectName}" not found for unit "${unitName}". Unit not added. Please ensure project exists in 'Projects' sheet.`
-      );
-    }
-  });
-}
-
-// ====== Init render ======
-renderProjects({ limit: FEATURED_PROJECTS_LIMIT });
-updateSummaryMetrics();
-
-// معاينة صورة المشروع
-document
-  .getElementById("projectImgFile")
-  .addEventListener("change", function () {
-    const file = this.files[0];
-    const preview = document.getElementById("projectImgPreview");
-    const imgUrlInput = document.getElementById("projectImg");
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        preview.src = e.target.result;
-        preview.style.display = "block";
-        imgUrlInput.value = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-  });
-
-document.getElementById("projectImg").addEventListener("input", function () {
-  const val = this.value;
-  const preview = document.getElementById("projectImgPreview");
-  if (val.startsWith("data:image")) {
-    preview.src = val;
-    preview.style.display = "block";
-  } else if (val.startsWith("http") || val.startsWith("https")) {
-    preview.src = val;
-    preview.style.display = "block";
-  } else {
-    preview.style.display = "none";
-    preview.src = "/placeholder.svg";
-  }
-});
-
-// The function to update employee deal count with revenue tracking
-function updateEmployeeDealCount(employeeId, propertyPrice = null) {
-  const employees = JSON.parse(localStorage.getItem("employeesData")) || [];
-
-  const employee = employees.find((e) => e.id === employeeId);
-  if (employee) {
-    employee.deals = (employee.deals || 0) + 1;
-
-    if (propertyPrice) {
-      const priceValue = parseInt(propertyPrice.replace(/[^0-9]/g, "")) || 0;
-      employee.revenue = (employee.revenue || 0) + priceValue;
-    }
-
-    localStorage.setItem("employeesData", JSON.stringify(employees));
-    console.log(
-      `Updated ${employee.name}: ${employee.deals} deals, $${employee.revenue} revenue`
-    );
-  }
-}
-
-function addNotification(type, title, text) {
-  const notif = {
-    id: crypto.randomUUID(),
-    type: type,
-    title: title,
-    text: text,
-    timestamp: new Date().toISOString(),
-    read: false,
-  };
-  const notifs = JSON.parse(localStorage.getItem("notificationsData")) || [];
-  notifs.unshift(notif);
-  localStorage.setItem("notificationsData", JSON.stringify(notifs));
-  console.log("[v0] Notification added:", notif);
-
-  updateNotificationCounter();
-}
-
-function updateNotificationCounter() {
-  const notifs = JSON.parse(localStorage.getItem("notificationsData")) || [];
-  const unread = notifs.filter((n) => !n.read).length;
-  const counters = document.querySelectorAll(".notification-counter");
-
-  if (!counters.length) return;
-
-  counters.forEach((counter) => {
-    if (unread > 0) {
-      counter.textContent = unread;
-      counter.style.display = "inline-flex"; // أو "inline-block" لو حابب
-    } else {
-      counter.style.display = "none";
-    }
-  });
-}
-
-document.addEventListener("DOMContentLoaded", updateNotificationCounter);
-window.addEventListener("storage", updateNotificationCounter);
-
+initDashboard();

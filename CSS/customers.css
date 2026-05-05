@@ -25,7 +25,7 @@ body {
 
 /* ===== Navbar ===== */
 .navbar {
-  background: rgba(26, 26, 26, 0.95) !important;
+  background: var(--bg-card) !important;
   backdrop-filter: blur(10px);
   box-shadow: var(--shadow-sm);
   padding: 1rem 2rem;
@@ -33,7 +33,7 @@ body {
 }
 
 .navbar.scrolled {
-  background: rgba(10, 10, 10, 0.98) !important;
+  background: var(--bg-medium) !important;
   box-shadow: var(--shadow-md);
 }
 
@@ -209,16 +209,13 @@ body {
 
 /* ===== Page Header ===== */
 .page-header {
-  background: linear-gradient(
-    135deg,
-    rgba(26, 26, 26, 0.9),
-    rgba(10, 10, 10, 0.9)
-  );
+  background: var(--bg-medium);
   padding: 60px 8vw;
   text-align: center;
   position: relative;
   overflow: hidden;
   margin-top: 80px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.1);
 }
 
 .page-header::before {

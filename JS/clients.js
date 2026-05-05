@@ -1,470 +1,312 @@
+// ============================================================
+// JS/clients.js — DB Integration (Removed localStorage)
+// ============================================================
+
+const BASE_URL = window.BASE_URL || '';
+
+let contacts = [];
+let agents = [];
+
+// ── 1. HELPERS & NOTIFICATIONS ──────────────────────────────
 function updateNotificationCounter() {
-  const notifs = JSON.parse(localStorage.getItem("notificationsData")) || [];
-  const unread = notifs.filter((n) => !n.read).length;
-  const counters = document.querySelectorAll(".notification-counter");
-
-  if (!counters.length) return;
-
-  counters.forEach((counter) => {
-    if (unread > 0) {
-      counter.textContent = unread;
-      counter.style.display = "inline-flex"; // أو "inline-block" لو حابب
-    } else {
-      counter.style.display = "none";
-    }
-  });
+    fetch(`${BASE_URL}/api/notifications/list.php`)
+        .then(r => r.json())
+        .then(res => {
+            if (res.success && res.data && res.data.notifications) {
+                const unread = res.data.notifications.filter(n => parseInt(n.is_read) === 0).length;
+                const counters = document.querySelectorAll(".notification-counter");
+                counters.forEach(counter => {
+                    if (unread > 0) {
+                        counter.textContent = unread;
+                        counter.style.display = "inline-flex";
+                    } else {
+                        counter.style.display = "none";
+                    }
+                });
+            }
+        })
+        .catch(err => console.error("Notification load error", err));
 }
 
-document.addEventListener("DOMContentLoaded", updateNotificationCounter);
-window.addEventListener("storage", updateNotificationCounter);
-
-const EMPLOYEES_STORAGE_KEY = "employeesData";
-
-const INITIAL_EMPLOYEES = [
-  {
-    id: 1,
-    name: "Ahmed Hassan",
-    role: "Senior Agent",
-    team: "Residential",
-    status: "Active",
-    deals: 0,
-    revenue: 0,
-  },
-  {
-    id: 2,
-    name: "Fatima Ahmed",
-    role: "Agent",
-    team: "Residential",
-    status: "Active",
-    deals: 0,
-    revenue: 0,
-  },
-  {
-    id: 3,
-    name: "Mohammed Ali",
-    role: "Junior Agent",
-    team: "Commercial",
-    status: "Active",
-    deals: 0,
-    revenue: 0,
-  },
-  {
-    id: 4,
-    name: "Layla Saleh",
-    role: "Senior Agent",
-    team: "Commercial",
-    status: "Active",
-    deals: 0,
-    revenue: 0,
-  },
-  {
-    id: 5,
-    name: "Karim Ibrahim",
-    role: "Agent",
-    team: "Residential",
-    status: "On Leave",
-    deals: 0,
-    revenue: 0,
-  },
-];
-
-function loadEmployees() {
-  const saved = localStorage.getItem(EMPLOYEES_STORAGE_KEY);
-  if (saved) {
+// ── 2. AGENTS LOGIC ─────────────────────────────────────────
+async function loadAgents() {
     try {
-      return JSON.parse(saved);
+        const response = await fetch(`${BASE_URL}/api/team/members.php`);
+        const result = await response.json();
+        if (result.success && result.data && result.data.members) {
+            agents = result.data.members.filter(m => String(m.role).toLowerCase() === 'agent' && parseInt(m.is_active) === 1);
+            refreshAgentDropdowns();
+        }
     } catch (e) {
-      console.error("Error loading employeesData:", e);
-      return [...INITIAL_EMPLOYEES];
+        console.error("Error loading agents:", e);
     }
-  }
-  return [...INITIAL_EMPLOYEES];
 }
 
-function getCurrentAgents() {
-  const employees = loadEmployees();
-  return employees.filter(
-    (e) =>
-      (e.role || "").toLowerCase().includes("agent") && e.status !== "Inactive"
-  );
-}
+function fillAgentDropdown(selectId, selectedId = "") {
+    const select = document.getElementById(selectId);
+    if (!select) return;
 
-function fillAgentDropdown(selectId, selectedName = "") {
-  const select = document.getElementById(selectId);
-  if (!select) return;
+    select.innerHTML = "";
 
-  const agents = getCurrentAgents();
-  select.innerHTML = "";
+    if (!agents.length) {
+        select.innerHTML = `<option disabled selected>No agents available</option>`;
+        return;
+    }
 
-  if (!agents.length) {
-    select.innerHTML = `<option disabled selected>No agents available</option>`;
-    return;
-  }
+    select.insertAdjacentHTML(
+        "beforeend",
+        `<option value="" disabled ${!selectedId ? "selected" : ""}>Select agent</option>`
+    );
 
-  select.insertAdjacentHTML(
-    "beforeend",
-    `<option value="" disabled ${
-      !selectedName ? "selected" : ""
-    }>Select agent</option>`
-  );
-
-  agents.forEach((agent) => {
-    const opt = document.createElement("option");
-    opt.value = agent.name;
-    opt.textContent = agent.name;
-    if (agent.name === selectedName) opt.selected = true;
-    select.appendChild(opt);
-  });
+    agents.forEach((agent) => {
+        const opt = document.createElement("option");
+        opt.value = agent.id;
+        opt.textContent = agent.name;
+        if (String(agent.id) === String(selectedId)) opt.selected = true;
+        select.appendChild(opt);
+    });
 }
 
 function refreshAgentDropdowns() {
-  fillAgentDropdown("contactAgent");
-  const currentEditVal = document.getElementById("editAgent")?.value || "";
-  fillAgentDropdown("editAgent", currentEditVal);
+    fillAgentDropdown("contactAgent");
+    const currentEditVal = document.getElementById("editAgent")?.value || "";
+    fillAgentDropdown("editAgent", currentEditVal);
 }
 
-// Update agents when HR changes employees in another tab
-window.addEventListener("storage", (e) => {
-  if (e.key === EMPLOYEES_STORAGE_KEY) refreshAgentDropdowns();
-});
-// Update agents when HR dispatches custom event (same tab)
-window.addEventListener("employeesDataUpdated", refreshAgentDropdowns);
-
-// Polling fallback (guarantees updates no matter what)
-let lastEmployeesSnapshot = localStorage.getItem(EMPLOYEES_STORAGE_KEY) || "";
-setInterval(() => {
-  const snap = localStorage.getItem(EMPLOYEES_STORAGE_KEY) || "";
-  if (snap !== lastEmployeesSnapshot) {
-    lastEmployeesSnapshot = snap;
-    refreshAgentDropdowns();
-  }
-}, 3000);
-
-document
-  .getElementById("addContactModal")
-  .addEventListener("show.bs.modal", refreshAgentDropdowns);
-document
-  .getElementById("editContactModal")
-  .addEventListener("show.bs.modal", refreshAgentDropdowns);
-
-const CONTACTS_STORAGE_KEY = "contactsData";
-
-function loadContacts() {
-  const saved = localStorage.getItem(CONTACTS_STORAGE_KEY);
-  if (saved) {
+// ── 3. CLIENTS LOGIC ────────────────────────────────────────
+async function loadContacts() {
     try {
-      return JSON.parse(saved);
+        const response = await fetch(`${BASE_URL}/api/clients/list.php`);
+        const result = await response.json();
+        if (result.success && result.data && result.data.clients) {
+            contacts = result.data.clients;
+            renderContacts();
+        }
     } catch (e) {
-      console.error("Bad contactsData in storage:", e);
+        console.error("Error loading contacts:", e);
     }
-  }
-  return null;
 }
-
-function saveContacts() {
-  localStorage.setItem(CONTACTS_STORAGE_KEY, JSON.stringify(contacts));
-}
-
-let contacts = loadContacts() || [
-  {
-    name: "Sophia Carter",
-    number: "+1234567890",
-    status: "Hot",
-    agent: "Ethan Bennett",
-    lastContact: new Date().toISOString(),
-    notes: "Important client",
-  },
-];
-
-saveContacts();
 
 function renderContacts(filteredContacts = null) {
-  const contactsToRender = filteredContacts || contacts;
-  const tableBody = document.getElementById("contactsTable");
-  tableBody.innerHTML = "";
+    const contactsToRender = filteredContacts || contacts;
+    const tableBody = document.getElementById("contactsTable");
+    tableBody.innerHTML = "";
 
-  if (contactsToRender.length === 0) {
-    tableBody.innerHTML = `<tr><td colspan="7" class="text-center py-4">No contacts found.</td></tr>`;
-    document.getElementById("searchInfo").style.display = "none";
-    return;
-  }
+    if (contactsToRender.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="7" class="text-center py-4">No contacts found.</td></tr>`;
+        document.getElementById("searchInfo").style.display = "none";
+        return;
+    }
 
-  contactsToRender.forEach((contact, index) => {
-    const originalIndex = contacts.findIndex(
-      (c) =>
-        c.name === contact.name &&
-        c.number === contact.number &&
-        c.status === contact.status &&
-        c.agent === contact.agent &&
-        c.lastContact === contact.lastContact &&
-        c.notes === contact.notes
-    );
-
-    const row = `
+    contactsToRender.forEach((contact) => {
+        const row = `
             <tr>
               <td>${contact.name}</td>
-              <td>${contact.number}</td>
+              <td>${contact.phone}</td>
               <td><span class="status-badge">${contact.status}</span></td>
-              <td>${contact.agent || "-"}</td>
-              <td>${formatLastContact(contact.lastContact)}</td>
+              <td>${contact.agent_name || "-"}</td>
+              <td>${formatLastContact(contact.last_contact)}</td>
               <td>${contact.notes ? contact.notes : "-"}</td>
               <td>
-                <button class="btn-edit editBtn" data-index="${
-                  originalIndex !== -1 ? originalIndex : index
-                }">Edit</button>
-                <button class="btn-delete deleteBtn" data-index="${
-                  originalIndex !== -1 ? originalIndex : index
-                }">Delete</button>
+                <button class="btn-edit editBtn" data-id="${contact.id}">Edit</button>
+                <button class="btn-delete deleteBtn" data-id="${contact.id}">Delete</button>
               </td>
             </tr>
           `;
-    tableBody.insertAdjacentHTML("beforeend", row);
-  });
+        tableBody.insertAdjacentHTML("beforeend", row);
+    });
 
-  const searchInfo = document.getElementById("searchInfo");
-  const resultsCount = document.getElementById("searchResultsCount");
-  if (filteredContacts) {
-    resultsCount.textContent = filteredContacts.length;
-    searchInfo.style.display = "block";
-  } else {
-    searchInfo.style.display = "none";
-  }
+    const searchInfo = document.getElementById("searchInfo");
+    const resultsCount = document.getElementById("searchResultsCount");
+    if (filteredContacts) {
+        resultsCount.textContent = filteredContacts.length;
+        searchInfo.style.display = "block";
+    } else {
+        searchInfo.style.display = "none";
+    }
 }
 
 function formatLastContact(dateStr) {
-  const contactDate = new Date(dateStr);
-  if (isNaN(contactDate.getTime())) return dateStr || "-";
-  const now = new Date();
-  const diffMs = now - contactDate;
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-  if (diffDays === 0) return "Today";
-  if (diffDays === 1) return "1 day ago";
-  if (diffDays < 7) return `${diffDays} days ago`;
-  if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
-  return contactDate.toLocaleDateString();
+    if (!dateStr) return "-";
+    const contactDate = new Date(dateStr);
+    if (isNaN(contactDate.getTime())) return dateStr || "-";
+    const now = new Date();
+    const diffMs = now - contactDate;
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    if (diffDays === 0) return "Today";
+    if (diffDays === 1) return "1 day ago";
+    if (diffDays < 7) return `${diffDays} days ago`;
+    if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+    return contactDate.toLocaleDateString();
 }
 
 function searchContacts(query) {
-  const searchTerm = query.toLowerCase().trim();
-  if (!searchTerm) {
-    renderContacts();
-    return;
-  }
+    const searchTerm = query.toLowerCase().trim();
+    if (!searchTerm) {
+        renderContacts();
+        return;
+    }
 
-  const filtered = contacts.filter(
-    (contact) =>
-      contact.name.toLowerCase().includes(searchTerm) ||
-      contact.status.toLowerCase().includes(searchTerm) ||
-      contact.number.toLowerCase().includes(searchTerm) ||
-      (contact.agent || "").toLowerCase().includes(searchTerm) ||
-      (contact.lastContact || "").toLowerCase().includes(searchTerm) ||
-      (contact.notes && contact.notes.toLowerCase().includes(searchTerm))
-  );
+    const filtered = contacts.filter(
+        (contact) =>
+            contact.name.toLowerCase().includes(searchTerm) ||
+            (contact.status || "").toLowerCase().includes(searchTerm) ||
+            (contact.phone || "").toLowerCase().includes(searchTerm) ||
+            (contact.agent_name || "").toLowerCase().includes(searchTerm) ||
+            (contact.notes && contact.notes.toLowerCase().includes(searchTerm))
+    );
 
-  renderContacts(filtered);
+    renderContacts(filtered);
 }
 
-// Delete contact
-document.addEventListener("click", function (e) {
-  if (e.target.classList.contains("deleteBtn")) {
-    const index = parseInt(e.target.getAttribute("data-index"));
-    if (!isNaN(index) && index >= 0 && index < contacts.length) {
-      contacts.splice(index, 1);
-      saveContacts();
-      renderContacts();
-    }
-  }
-});
-
 // Add new contact
-document
-  .getElementById("addContactForm")
-  .addEventListener("submit", function (e) {
+document.getElementById("addContactForm").addEventListener("submit", async function (e) {
     e.preventDefault();
 
     const newContact = {
-      name: document.getElementById("contactName").value.trim(),
-      number: document.getElementById("contactNumber").value.trim(),
-      status: document.getElementById("contactStatus").value,
-      agent: document.getElementById("contactAgent").value,
-      lastContact: new Date().toISOString(),
-      notes: document.getElementById("contactNotes").value.trim(),
+        name: document.getElementById("contactName").value.trim(),
+        phone: document.getElementById("contactNumber").value.trim(),
+        status: document.getElementById("contactStatus").value,
+        agent_id: document.getElementById("contactAgent").value,
+        notes: document.getElementById("contactNotes").value.trim(),
     };
 
-    if (!newContact.name || !newContact.number || !newContact.agent) {
-      alert("Name, Number, and Agent are required.");
-      return;
-    }
-
-    contacts.push(newContact);
-    saveContacts();
-    renderContacts();
-
-    document.getElementById("addContactForm").reset();
-    const modal = bootstrap.Modal.getInstance(
-      document.getElementById("addContactModal")
-    );
-    modal.hide();
-    alert("Contact added successfully!");
-  });
-
-let currentEditIndex = null;
-document.addEventListener("click", function (e) {
-  if (e.target.classList.contains("editBtn")) {
-    currentEditIndex = parseInt(e.target.getAttribute("data-index"));
-    if (
-      !isNaN(currentEditIndex) &&
-      currentEditIndex >= 0 &&
-      currentEditIndex < contacts.length
-    ) {
-      const contact = contacts[currentEditIndex];
-      document.getElementById("editName").value = contact.name;
-      document.getElementById("editNumber").value = contact.number;
-      document.getElementById("editStatus").value = contact.status;
-
-      fillAgentDropdown("editAgent", contact.agent);
-
-      document.getElementById("editNotes").value = contact.notes || "";
-      new bootstrap.Modal(document.getElementById("editContactModal")).show();
-    }
-  }
-});
-
-document
-  .getElementById("editContactForm")
-  .addEventListener("submit", function (e) {
-    e.preventDefault();
-    if (
-      currentEditIndex !== null &&
-      !isNaN(currentEditIndex) &&
-      currentEditIndex >= 0 &&
-      currentEditIndex < contacts.length
-    ) {
-      const updatedContact = {
-        name: document.getElementById("editName").value.trim(),
-        number: document.getElementById("editNumber").value.trim(),
-        status: document.getElementById("editStatus").value,
-        agent: document.getElementById("editAgent").value,
-        lastContact: new Date().toISOString(),
-        notes: document.getElementById("editNotes").value.trim(),
-      };
-
-      if (
-        !updatedContact.name ||
-        !updatedContact.number ||
-        !updatedContact.agent
-      ) {
+    if (!newContact.name || !newContact.phone || !newContact.agent_id) {
         alert("Name, Number, and Agent are required.");
         return;
-      }
-
-      contacts[currentEditIndex] = updatedContact;
-      saveContacts();
-      renderContacts();
-
-      bootstrap.Modal.getInstance(
-        document.getElementById("editContactModal")
-      ).hide();
-
-      alert("Contact updated successfully!");
-      currentEditIndex = null;
-    }
-  });
-
-document
-  .getElementById("contactSearch")
-  .addEventListener("input", function (e) {
-    searchContacts(e.target.value);
-  });
-
-document
-  .getElementById("uploadExcelBtn")
-  .addEventListener("click", function () {
-    const fileInput = document.getElementById("excelFile");
-    const file = fileInput.files[0];
-
-    if (!file) {
-      alert("Please select an Excel file to import.");
-      return;
     }
 
-    const reader = new FileReader();
-    reader.onload = function (e) {
-      try {
-        const data = new Uint8Array(e.target.result);
-        const workbook = XLSX.read(data, { type: "array" });
-        const firstSheetName = workbook.SheetNames[0];
-        const worksheet = workbook.Sheets[firstSheetName];
-        const json = XLSX.utils.sheet_to_json(worksheet);
-
-        const newContacts = json
-          .map((row) => ({
-            name: (row["Name"] || "").toString().trim(),
-            number: (row["Number"] || "").toString().trim(),
-            status: (row["Status"] || "Cold").toString().trim(),
-            agent: (row["Agent"] || "").toString().trim(),
-            lastContact: (row["Last Contact"] || "").toString().trim(),
-            notes: (row["Notes"] || "").toString().trim(),
-          }))
-          .filter((c) => c.name && c.number);
-
-        if (newContacts.length > 0) {
-          contacts = contacts.concat(newContacts);
-          saveContacts();
-          renderContacts();
-
-          alert(`${newContacts.length} contacts imported successfully!`);
+    try {
+        const res = await fetch(`${BASE_URL}/api/clients/create.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newContact)
+        });
+        const result = await res.json();
+        
+        if (result.success) {
+            await loadContacts();
+            document.getElementById("addContactForm").reset();
+            const modal = bootstrap.Modal.getInstance(document.getElementById("addContactModal"));
+            modal.hide();
+            alert("Contact added successfully!");
         } else {
-          alert("No valid contacts found. Check headers/data.");
+            alert(result.message || "Failed to add contact");
         }
-      } catch (err) {
-        console.error("Excel import error:", err);
-        alert("Error processing Excel file.");
-      } finally {
-        const modal = bootstrap.Modal.getInstance(
-          document.getElementById("importExcelModal")
-        );
-        modal.hide();
-        fileInput.value = "";
-      }
-    };
-    reader.onerror = () => alert("Error reading file. Try again.");
-    reader.readAsArrayBuffer(file);
-  });
+    } catch (err) {
+        console.error(err);
+        alert("An error occurred");
+    }
+});
+
+// Edit Contact
+let currentEditId = null;
+document.addEventListener("click", function (e) {
+    if (e.target.classList.contains("editBtn")) {
+        currentEditId = parseInt(e.target.getAttribute("data-id"));
+        const contact = contacts.find(c => c.id == currentEditId);
+        
+        if (contact) {
+            document.getElementById("editName").value = contact.name;
+            document.getElementById("editNumber").value = contact.phone;
+            document.getElementById("editStatus").value = contact.status || 'new';
+            
+            fillAgentDropdown("editAgent", contact.assigned_agent_id);
+
+            document.getElementById("editNotes").value = contact.notes || "";
+            new bootstrap.Modal(document.getElementById("editContactModal")).show();
+        }
+    }
+});
+
+document.getElementById("editContactForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (currentEditId) {
+        const updatedContact = {
+            id: currentEditId,
+            name: document.getElementById("editName").value.trim(),
+            phone: document.getElementById("editNumber").value.trim(),
+            status: document.getElementById("editStatus").value,
+            agent_id: document.getElementById("editAgent").value,
+            notes: document.getElementById("editNotes").value.trim(),
+        };
+
+        if (!updatedContact.name || !updatedContact.phone || !updatedContact.agent_id) {
+            alert("Name, Number, and Agent are required.");
+            return;
+        }
+
+        try {
+            const res = await fetch(`${BASE_URL}/api/clients/update.php`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(updatedContact)
+            });
+            const result = await res.json();
+            
+            if (result.success) {
+                await loadContacts();
+                bootstrap.Modal.getInstance(document.getElementById("editContactModal")).hide();
+                alert("Contact updated successfully!");
+                currentEditId = null;
+            } else {
+                alert(result.message || "Failed to update contact");
+            }
+        } catch (err) {
+            console.error(err);
+            alert("An error occurred");
+        }
+    }
+});
+
+// Delete contact
+document.addEventListener("click", async function (e) {
+    if (e.target.classList.contains("deleteBtn")) {
+        const id = parseInt(e.target.getAttribute("data-id"));
+        if (confirm("Are you sure you want to delete this contact?")) {
+            try {
+                const res = await fetch(`${BASE_URL}/api/clients/delete.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id })
+                });
+                const result = await res.json();
+                
+                if (result.success) {
+                    await loadContacts();
+                } else {
+                    alert(result.message || "Failed to delete contact");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("An error occurred");
+            }
+        }
+    }
+});
+
+document.getElementById("contactSearch").addEventListener("input", function (e) {
+    searchContacts(e.target.value);
+});
 
 // Chat Ball
 document.getElementById("chatBallBtn").onclick = function () {
-  document.getElementById("chatBallModal").classList.add("active");
+    document.getElementById("chatBallModal").classList.add("active");
 };
 document.getElementById("chatBallForm").onsubmit = function (e) {
-  e.preventDefault();
-  document.getElementById("chatBallSuccess").style.display = "block";
-  setTimeout(function () {
-    document.getElementById("chatBallSuccess").style.display = "none";
-    document.getElementById("chatBallModal").classList.remove("active");
-    document.getElementById("chatBallForm").reset();
-  }, 2000);
+    e.preventDefault();
+    document.getElementById("chatBallSuccess").style.display = "block";
+    setTimeout(function () {
+        document.getElementById("chatBallSuccess").style.display = "none";
+        document.getElementById("chatBallModal").classList.remove("active");
+        document.getElementById("chatBallForm").reset();
+    }, 2000);
 };
 
-// Logout
-document.getElementById("logoutBtn").addEventListener("click", () => {
-  localStorage.removeItem("isLoggedIn");
-  localStorage.removeItem("currentUser");
-  location.href = "login.html";
-});
-
-window.addEventListener("storage", (e) => {
-  if (e.key === CONTACTS_STORAGE_KEY) {
-    const fresh = loadContacts();
-    if (fresh) {
-      contacts = fresh;
-      renderContacts();
-    }
-  }
-});
+// Logout handled globally in auth-utils.js
 
 document.addEventListener("DOMContentLoaded", () => {
-  refreshAgentDropdowns();
-  renderContacts();
+    updateNotificationCounter();
+    loadAgents();
+    loadContacts();
 });
-

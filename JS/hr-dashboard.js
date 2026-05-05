@@ -1,78 +1,20 @@
+// ============================================================
+// JS/hr-dashboard.js — DB Integrated HR Logic
+// ============================================================
+
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
+const BASE_URL = window.BASE_URL || "/findoraa-crm";
 
-const EMPLOYEES_STORAGE_KEY = "employeesData";
-const INITIAL_EMPLOYEES = [
-  { id: 1, name: "Ahmed Hassan", role: "Senior Agent", team: "Residential", status: "Active", deals: 0, revenue: 0 },
-  { id: 2, name: "Fatima Ahmed", role: "Agent", team: "Residential", status: "Active", deals: 0, revenue: 0 },
-  { id: 3, name: "Mohammed Ali", role: "Junior Agent", team: "Commercial", status: "Active", deals: 0, revenue: 0 },
-  { id: 4, name: "Layla Saleh", role: "Senior Agent", team: "Commercial", status: "Active", deals: 0, revenue: 0 },
-  { id: 5, name: "Karim Ibrahim", role: "Agent", team: "Residential", status: "On Leave", deals: 0, revenue: 0 }
-];
+let employeesData = [];
 
-function updateNotificationCounter() {
-  const notifs = JSON.parse(localStorage.getItem("notificationsData")) || [];
-  const unread = notifs.filter((n) => !n.read).length;
-  const counters = document.querySelectorAll(".notification-counter");
-
-  if (!counters.length) return;
-
-  counters.forEach((counter) => {
-    if (unread > 0) {
-      counter.textContent = unread;
-      counter.style.display = "inline-flex"; // أو "inline-block" لو حابب
-    } else {
-      counter.style.display = "none";
-    }
-  });
-}
-
-document.addEventListener("DOMContentLoaded", updateNotificationCounter);
-window.addEventListener("storage", updateNotificationCounter);
-
-const loadEmployees = () => {
-  const saved = localStorage.getItem(EMPLOYEES_STORAGE_KEY);
-  if (!saved) return [...INITIAL_EMPLOYEES];
-  try {
-    return JSON.parse(saved);
-  } catch (e) {
-    console.error("Error loading employees:", e);
-    return [...INITIAL_EMPLOYEES];
-  }
+// ── 1. HELPERS ──────────────────────────────
+const statusBadge = (s) => {
+    const status = (s || 'Active').toLowerCase();
+    if (status === "active") return '<span class="badge bg-success">Active</span>';
+    if (status === "on leave") return '<span class="badge bg-warning text-dark">On Leave</span>';
+    return '<span class="badge bg-secondary">Inactive</span>';
 };
-
-const saveEmployees = (list) =>
-  localStorage.setItem(EMPLOYEES_STORAGE_KEY, JSON.stringify(list));
-
-let employees = loadEmployees();
-
-const tbody = $("#employeeTbody"),
-  leaderboardTbody = $("#leaderboardTbody"),
-  topPerformersContainer = $("#topPerformersContainer"),
-  totalEmployeesKpi = $("#totalEmployeesKpi"),
-  totalDealsKpi = $("#totalDealsKpi"),
-  totalRevenueKpi = $("#totalRevenueKpi"),
-  activeEmployeesKpi = $("#activeEmployeesKpi"),
-  searchInput = $("#searchInput"),
-  roleFilter = $("#roleFilter"),
-  statusFilter = $("#statusFilter"),
-  resetDealsBtn = $("#resetDealsBtn");
-
-const addEmployeeModal = new bootstrap.Modal($("#addEmployeeModal"));
-const employeeIdInput = $("#employeeId"),
-  employeeNameInput = $("#employeeName"),
-  employeeRoleInput = $("#employeeRole"),
-  employeeTeamInput = $("#employeeTeam"),
-  employeeStatusInput = $("#employeeStatus"),
-  saveEmployeeBtn = $("#saveEmployeeBtn"),
-  modalTitle = $("#modalTitle");
-
-const statusBadge = (s) =>
-  s === "Active"
-    ? '<span class="badge bg-success">Active</span>'
-    : s === "On Leave"
-    ? '<span class="badge bg-warning text-dark">On Leave</span>'
-    : '<span class="badge bg-secondary">Inactive</span>';
 
 const formatCurrency = (v) =>
   new Intl.NumberFormat("en-US", {
@@ -81,25 +23,70 @@ const formatCurrency = (v) =>
     minimumFractionDigits: 0,
   }).format(v || 0);
 
-  const revEl = document.getElementById("totalRevenueKpi");
-if (revEl) {
-  revEl.classList.toggle("long", revEl.textContent.length > 14);
+// ── 2. DATA LOADING ─────────────────────────────────────────
+async function loadDashboardStats() {
+    try {
+        const res = await fetch(`api/hr/dashboard_stats.php`, {
+            credentials: 'include'
+        });
+        
+        if (!res.ok) {
+            throw new Error(`HTTP error! status: ${res.status}`);
+        }
+
+        const result = await res.json();
+        if (result.success && result.data) {
+            updateKpis(result.data.kpis);
+            renderLeaderboard(result.data.leaderboard);
+            renderTopPerformers(result.data.leaderboard);
+        } else {
+            console.error("HR stats failed:", result.message);
+            $("#leaderboardTbody").innerHTML = `<tr><td colspan="4" class="text-center text-danger py-4">Error: ${result.message || 'Unknown error'}</td></tr>`;
+        }
+    } catch (err) {
+        console.error("Error loading HR stats:", err);
+        $("#leaderboardTbody").innerHTML = `<tr><td colspan="4" class="text-center text-danger py-4">Failed to load data. Please check your connection.</td></tr>`;
+    }
 }
 
+async function loadEmployees() {
+    try {
+        const res = await fetch(`api/users/list.php?role=agent`, {
+            credentials: 'include'
+        });
+        
+        if (!res.ok) {
+            throw new Error(`HTTP error! status: ${res.status}`);
+        }
 
-const updateKpis = () => {
-  totalEmployeesKpi.textContent = employees.length;
-  activeEmployeesKpi.textContent = employees.filter((e) => e.status === "Active").length;
-  totalDealsKpi.textContent = employees.reduce((s, e) => s + (e.deals || 0), 0);
-  totalRevenueKpi.textContent = formatCurrency(employees.reduce((s, e) => s + (e.revenue || 0), 0));
+        const result = await res.json();
+        if (result.success) {
+            employeesData = result.data;
+            renderEmployees();
+        } else {
+            console.error("Load employees failed:", result.message);
+            $("#employeeTbody").innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">Error: ${result.message}</td></tr>`;
+        }
+    } catch (err) {
+        console.error("Error loading employees:", err);
+        $("#employeeTbody").innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">Failed to load employees list.</td></tr>`;
+    }
+}
+
+// ── 3. RENDERING ───────────────────────────────────────────
+const updateKpis = (kpis) => {
+  $("#totalEmployeesKpi").textContent = kpis.total_employees;
+  $("#activeEmployeesKpi").textContent = kpis.active_agents;
+  $("#totalDealsKpi").textContent = kpis.total_deals;
+  $("#totalRevenueKpi").textContent = formatCurrency(kpis.total_revenue);
 };
 
-const renderEmployees = (list = employees) => {
+const renderEmployees = (list = employeesData) => {
+  const tbody = $("#employeeTbody");
   tbody.innerHTML = "";
+
   if (!list.length) {
-    tbody.innerHTML =
-      '<tr class="empty-row"><td colspan="7" class="text-center py-4">No employees found.</td></tr>';
-    updateKpis();
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4">No employees found.</td></tr>';
     return;
   }
 
@@ -107,11 +94,11 @@ const renderEmployees = (list = employees) => {
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td>${emp.id}</td>
-      <td><strong>${emp.name}</strong></td>
-      <td>${emp.role}</td>
-      <td>${emp.team}</td>
+      <td><strong>${emp.name}</strong><div class="small text-muted">${emp.email}</div></td>
+      <td>${emp.job_title || emp.role.toUpperCase()}</td>
+      <td>${emp.team || '—'}</td>
       <td>${statusBadge(emp.status)}</td>
-      <td class="text-end">${formatCurrency(emp.revenue || 0)}</td>
+      <td class="text-end">${formatCurrency(emp.total_revenue || 0)}</td>
       <td class="text-end">
         <button class="btn btn-sm btn-info" onclick="editEmployee(${emp.id})" title="Edit"><i class="fas fa-edit"></i></button>
         <button class="btn btn-sm btn-danger" onclick="deleteEmployee(${emp.id})" title="Delete"><i class="fas fa-trash"></i></button>
@@ -119,212 +106,214 @@ const renderEmployees = (list = employees) => {
     `;
     tbody.appendChild(tr);
   });
-
-  updateKpis();
 };
 
-const renderLeaderboard = () => {
-  leaderboardTbody.innerHTML = "";
-  const sorted = [...employees].sort((a, b) => (b.deals || 0) - (a.deals || 0));
+const renderLeaderboard = (leaderboard) => {
+  const tbody = $("#leaderboardTbody");
+  tbody.innerHTML = "";
 
-  if (!sorted.length) {
-    leaderboardTbody.innerHTML =
-      '<tr class="empty-row"><td colspan="4" class="text-center py-4">No employees found.</td></tr>';
+  if (!leaderboard || !leaderboard.length) {
+    tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4">No data available.</td></tr>';
     return;
   }
 
-  sorted.forEach((emp, idx) => {
+  leaderboard.forEach((emp, idx) => {
     const tr = document.createElement("tr");
-    tr.className = idx === 0 ? "rank-1" : idx === 1 ? "rank-2" : idx === 2 ? "rank-3" : "";
-    const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "";
+    const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : idx + 1;
 
     tr.innerHTML = `
       <td>${medal}</td>
-      <td><strong>${emp.name}</strong> <span class="text-secondary-muted small">${emp.role}</span></td>
-      <td class="text-end"><strong style="color:var(--primary-gold);">${emp.deals || 0}</strong></td>
+      <td><strong>${emp.name}</strong> <span class="text-muted small">${emp.job_title || emp.role}</span></td>
+      <td class="text-end"><strong style="color:var(--primary-gold);">${emp.deals_count || 0}</strong></td>
       <td class="text-end"><strong style="color:var(--primary-gold);">${formatCurrency(emp.revenue || 0)}</strong></td>
     `;
-    leaderboardTbody.appendChild(tr);
+    tbody.appendChild(tr);
   });
 };
 
-const renderTopPerformers = () => {
-  const top = [...employees]
+const renderTopPerformers = (leaderboard) => {
+  const top = [...leaderboard]
     .sort((a, b) => (b.revenue || 0) - (a.revenue || 0))
     .slice(0, 3);
 
-  if (!top.length) {
-    topPerformersContainer.innerHTML =
-      '<p class="text-center mb-0 text-secondary-muted">No revenue data yet</p>';
+  const container = $("#topPerformersContainer");
+  if (!top.length || top[0].revenue === 0) {
+    container.innerHTML = '<p class="text-center mb-0 text-secondary-muted">No revenue data yet</p>';
     return;
   }
 
-  topPerformersContainer.innerHTML = `
+  container.innerHTML = `
     <div class="d-flex flex-column gap-2">
-      ${top
-        .map(
-          (emp, i) => `
-          <div class="d-flex justify-content-between align-items-center p-2 rounded" style="background:var(--dark-bg)">
+      ${top.map((emp, i) => `
+          <div class="d-flex justify-content-between align-items-center p-2 rounded border" style="background: var(--bg-dark); border-color: var(--border-color) !important;">
             <div>
-              <div class="text-light"><strong>${i + 1}. ${emp.name}</strong></div>
-              <div class="text-secondary-muted small">${emp.role}</div>
+              <div style="color: var(--text-primary);"><strong>${i + 1}. ${emp.name}</strong></div>
+              <div class="text-muted small">${emp.job_title || emp.role}</div>
             </div>
             <div class="text-end">
               <div class="gold" style="font-size:1.2rem;font-weight:700">${formatCurrency(emp.revenue || 0)}</div>
-              <div class="text-secondary-muted small">${emp.deals || 0} deals</div>
+              <div class="text-muted small">${emp.deals_count || 0} deals</div>
             </div>
           </div>`
-        )
-        .join("")}
+        ).join("")}
     </div>
   `;
 };
 
-const applyFilters = () => {
-  const q = searchInput.value.toLowerCase().trim(),
-    role = roleFilter.value,
-    status = statusFilter.value;
-
-  renderEmployees(
-    employees.filter((emp) => {
-      const matchesQ =
-        !q ||
-        emp.name.toLowerCase().includes(q) ||
-        emp.id.toString().includes(q) ||
-        emp.role.toLowerCase().includes(q) ||
-        emp.team.toLowerCase().includes(q);
-
-      return matchesQ && (!role || emp.role === role) && (!status || emp.status === status);
-    })
-  );
-};
+// ── 4. ACTIONS ──────────────────────────────────────────────
+const employeeModal = new bootstrap.Modal($("#addEmployeeModal"));
 
 window.addNewEmployee = () => {
-  employeeIdInput.value = "";
-  employeeNameInput.value = "";
-  employeeRoleInput.value = "";
-  employeeTeamInput.value = "";
-  employeeStatusInput.value = "";
-  modalTitle.textContent = "Add New Employee";
-  addEmployeeModal.show();
+    $("#employeeForm").reset();
+    $("#employeeId").value = "";
+    $("#pwNote").style.display = "none";
+    $("#employeeEmail").disabled = false;
+    $("#modalTitle").textContent = "Add New Employee";
+    employeeModal.show();
 };
 
 window.editEmployee = (id) => {
-  const emp = employees.find((e) => e.id === id);
-  if (!emp) return;
+    const emp = employeesData.find(e => e.id === id);
+    if (!emp) return;
 
-  employeeIdInput.value = emp.id;
-  employeeNameInput.value = emp.name;
-  employeeRoleInput.value = emp.role;
-  employeeTeamInput.value = emp.team;
-  employeeStatusInput.value = emp.status;
-  modalTitle.textContent = "Edit Employee";
-  addEmployeeModal.show();
+    $("#employeeId").value = emp.id;
+    $("#employeeName").value = emp.name;
+    $("#employeeEmail").value = emp.email;
+    $("#employeeEmail").disabled = true; // Email usually not editable for safety
+    $("#employeeRole").value = emp.role;
+    $("#employeeJobTitle").value = emp.job_title || "";
+    $("#employeeTeam").value = emp.team || "";
+    $("#employeeStatus").value = emp.status || "Active";
+    $("#employeeCommission").value = emp.commission_rate || 3.0;
+    $("#employeePassword").value = "";
+    $("#pwNote").style.display = "block";
+    
+    $("#modalTitle").textContent = "Edit Employee";
+    employeeModal.show();
 };
 
-window.deleteEmployee = (id) => {
-  if (!confirm("Are you sure you want to delete this employee?")) return;
+$("#saveEmployeeBtn").addEventListener("click", async () => {
+    const id = $("#employeeId").value;
+    const name = $("#employeeName").value.trim();
+    const email = $("#employeeEmail").value.trim();
+    const password = $("#employeePassword").value;
+    const role = $("#employeeRole").value;
+    const job_title = $("#employeeJobTitle").value.trim();
+    const team = $("#employeeTeam").value;
+    const status = $("#employeeStatus").value;
+    const commission_rate = $("#employeeCommission").value;
 
-  const emp = employees.find((e) => e.id === id);
-  const empName = emp?.name || "Agent";
-
-  employees = employees.filter((e) => e.id !== id);
-  saveEmployees(employees);
-
-  addNotificationWithAgent(
-    "agent",
-    `Agent Removed: ${empName}`,
-    `${empName} (${emp?.role}) has been removed from the system.`,
-    empName,
-    id
-  );
-
-  renderEmployees();
-  renderLeaderboard();
-  renderTopPerformers();
-};
-
-saveEmployeeBtn.addEventListener("click", () => {
-  const id = employeeIdInput.value,
-    name = employeeNameInput.value.trim(),
-    role = employeeRoleInput.value,
-    team = employeeTeamInput.value,
-    status = employeeStatusInput.value;
-
-  if (!name || !role || !team || !status) return alert("Please fill in all fields");
-
-  if (id) {
-    const emp = employees.find((e) => e.id == id);
-    const oldStatus = emp?.status;
-
-    if (emp) {
-      emp.name = name;
-      emp.role = role;
-      emp.team = team;
-      emp.status = status;
-
-      if (oldStatus !== status) {
-        const msg =
-          status === "On Leave"
-            ? "is now on leave."
-            : status === "Inactive"
-            ? "status changed to Inactive."
-            : "is now Active.";
-
-        addNotificationWithAgent("agent", `Agent ${status}: ${name}`, `${name} ${msg}`, name, id);
-      }
+    if (!name || !role || (!id && (!email || !password))) {
+        return alert("Please fill in all required fields (Name, Email, Password, Role).");
     }
-  } else {
-    const newId = Math.max(...employees.map((e) => e.id), 0) + 1;
-    employees.push({ id: newId, name, role, team, status, deals: 0, revenue: 0 });
 
-    addNotificationWithAgent(
-      "agent",
-      `Agent Added: ${name}`,
-      `${name} joined as ${role} in ${team} team. Status: ${status}`,
-      name,
-      newId
-    );
-  }
+    const payload = {
+        id: id || undefined,
+        name,
+        email,
+        role,
+        job_title,
+        team,
+        status,
+        commission_rate
+    };
 
-  saveEmployees(employees);
-  renderEmployees();
-  renderLeaderboard();
-  renderTopPerformers();
-  addEmployeeModal.hide();
+    if (password) payload.password = password;
+
+    try {
+        const endpoint = id ? `${BASE_URL}/api/users/update.php` : `${BASE_URL}/api/users/create.php`;
+        const method = id ? 'PUT' : 'POST';
+        
+        const res = await fetch(endpoint, {
+            method: method,
+            headers: { 
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': window.__csrfToken
+            },
+            credentials: 'include',
+            body: JSON.stringify(payload)
+        });
+
+        const result = await res.json();
+        if (result.success) {
+            employeeModal.hide();
+            loadEmployees();
+            loadDashboardStats();
+        } else {
+            alert(result.message);
+        }
+    } catch (err) {
+        console.error(err);
+    }
 });
 
-resetDealsBtn.addEventListener("click", () => {
-  if (!confirm("Reset all agent deal counts and revenue to 0? This cannot be undone.")) return;
-
-  employees = employees.map((e) => ({ ...e, deals: 0, revenue: 0 }));
-  saveEmployees(employees);
-
-  renderLeaderboard();
-  renderTopPerformers();
-  updateKpis();
-});
-
-searchInput.addEventListener("input", applyFilters);
-roleFilter.addEventListener("change", applyFilters);
-statusFilter.addEventListener("change", applyFilters);
-
-const addNotificationWithAgent = (type, title, text, agentName, agentId) => {
-  const notifs = JSON.parse(localStorage.getItem("notificationsData")) || [];
-  notifs.push({
-    id: crypto.randomUUID(),
-    type,
-    title,
-    text,
-    agentName,
-    agentId,
-    timestamp: new Date().toISOString(),
-    read: false
-  });
-  localStorage.setItem("notificationsData", JSON.stringify(notifs));
+window.deleteEmployee = async (id) => {
+    if (!confirm("Are you sure you want to delete this employee?")) return;
+    try {
+        const res = await fetch(`${BASE_URL}/api/users/delete.php`, {
+            method: 'DELETE',
+            headers: { 
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': window.__csrfToken
+            },
+            credentials: 'include',
+            body: JSON.stringify({ id })
+        });
+        const result = await res.json();
+        if (result.success) {
+            loadEmployees();
+            loadDashboardStats();
+        } else {
+            alert(result.message);
+        }
+    } catch (err) {
+        console.error(err);
+    }
 };
 
-renderEmployees();
-renderLeaderboard();
-renderTopPerformers();
+// ── 5. FILTERS ──────────────────────────────────────────────
+const applyFilters = () => {
+  const q = $("#searchInput").value.toLowerCase().trim();
+  const role = $("#roleFilter").value.toLowerCase();
+  const status = $("#statusFilter").value;
 
+  const filtered = employeesData.filter((emp) => {
+    const matchesQ = !q || 
+        emp.name.toLowerCase().includes(q) || 
+        emp.id.toString().includes(q) || 
+        (emp.job_title && emp.job_title.toLowerCase().includes(q));
+    
+    // Filter matches system role (agent, hr) OR custom job title (Senior Agent, etc)
+    const matchesRole = !role || 
+        emp.role.toLowerCase() === role || 
+        (emp.job_title && emp.job_title.toLowerCase().includes(role));
+        
+    const matchesStatus = !status || emp.status === status;
+
+    return matchesQ && matchesRole && matchesStatus;
+  });
+
+  renderEmployees(filtered);
+};
+
+$("#searchInput").addEventListener("input", applyFilters);
+$("#roleFilter").addEventListener("change", applyFilters);
+$("#statusFilter").addEventListener("change", applyFilters);
+
+// ── INIT ────────────────────────────────────────────────────
+document.addEventListener("DOMContentLoaded", () => {
+    // Wait for auth-utils to possibly finish
+    const init = () => {
+        loadDashboardStats();
+        loadEmployees();
+    };
+
+    if (window.__user) {
+        init();
+    } else {
+        // If auth-utils is still fetching, it might set __user later
+        // or we can just wait a bit or listen for an event
+        // For now, let's just run it; cookies will handle auth.
+        init();
+    }
+});

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -21,6 +21,7 @@
     />
 
     <link rel="stylesheet" href="CSS/project-units.css" />
+    <script src="JS/theme-init.js"></script>
   </head>
 
   <body>
@@ -51,51 +52,36 @@
         </button>
         <div class="collapse navbar-collapse" id="navContent">
           <ul class="navbar-nav ms-auto mb-2 mb-lg-0 gap-lg-2">
-            <li class="nav-item">
-              <a class="nav-link" href="dashbord.html" data-page="dashbord.html"
-                >Dashboard</a
-              >
-            </li>
-            <li class="nav-item">
-              <a
-                class="nav-link active"
-                href="properities.html"
-                data-page="properities.html"
-                >Properities</a
-              >
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="search.html" data-page="search.html"
-                >Search</a
-              >
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="clients.html" data-page="clients.html"
-                >Clients</a
-              >
-            </li>
-            <li class="nav-item">
-              <a
-                class="nav-link"
-                href="hr-dashboard.html"
-                data-page="hr-dashboard.html"
-                >HR</a
-              >
+            <li class="nav-item" data-page="dashbord.html"><a class="nav-link" href="dashbord.html">Dashboard</a></li>
+            <li class="nav-item" data-page="properities.html"><a class="nav-link active" href="properities.html">Properties</a></li>
+            <li class="nav-item" data-page="search.html"><a class="nav-link" href="search.html">Search</a></li>
+            <li class="nav-item" data-page="calendar.html"><a class="nav-link" href="calendar.html">Calendar</a></li>
+            <li class="nav-item" data-page="clients.html"><a class="nav-link" href="clients.html">Clients</a></li>
+            <li class="nav-item" data-page="hr-dashboard.html"><a class="nav-link" href="hr-dashboard.html">HR</a></li>
+            <li class="nav-item" data-page="reports.html"><a class="nav-link" href="reports.html">Reports</a></li>
+            
+            <li class="nav-item dropdown ms-lg-2">
+              <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="profileDropdown" data-bs-toggle="dropdown">
+                <img id="nav-user-avatar" src="https://i.pravatar.cc/40" class="rounded-circle" width="34" height="34" />
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end bg-dark shadow">
+                <li><a class="dropdown-item text-light" href="profile.html">Profile</a></li>
+                <li><hr class="dropdown-divider bg-secondary" /></li>
+                <li><a class="dropdown-item text-danger" href="#" id="logoutBtn">Logout</a></li>
+              </ul>
             </li>
 
-            <li class="nav-item ms-lg-3 desktop-bell">
-              <a
-                class="nav-link position-relative"
-                href="notifications.html"
-                title="Notifications"
-              >
+            <li class="nav-item ms-lg-2">
+              <a class="nav-link px-2 position-relative" href="notifications.html" title="Notifications">
                 <i class="fas fa-bell"></i>
-                <span
-                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notification-counter"
-                  style="display: none; font-size: 0.65rem"
-                  >0</span
-                >
+                <span class="position-absolute top-2 start-100 translate-middle badge rounded-pill bg-danger notification-counter" style="display: none; font-size: 0.5rem; padding: 0.25rem 0.4rem;">0</span>
               </a>
+            </li>
+
+            <li class="nav-item ms-2">
+              <button id="themeToggle" class="btn-theme-minimal" title="Toggle theme">
+                <i class="fas fa-moon" id="themeIcon"></i>
+              </button>
             </li>
           </ul>
         </div>
@@ -158,6 +144,7 @@
                   placeholder="Unit 101"
                 />
               </div>
+              <input type="hidden" id="unitImg" />
 
               <div class="col-md-3">
                 <label class="form-label">Area (m²)</label>
@@ -174,9 +161,27 @@
                 <input
                   id="unitRooms"
                   type="number"
-                  min="0"
+                  min="1"
                   class="form-control form-control-sm"
-                  placeholder="3"
+                />
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">Bathrooms</label>
+                <input
+                  id="unitBathrooms"
+                  type="number"
+                  min="1"
+                  class="form-control form-control-sm"
+                />
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">Floor</label>
+                <input
+                  id="unitFloor"
+                  type="number"
+                  class="form-control form-control-sm"
                 />
               </div>
 
@@ -216,19 +221,45 @@
               </div>
 
               <div class="col-md-6">
-                <label class="form-label">Unit Image</label>
-                <input
-                  id="unitImgFile"
-                  type="file"
-                  accept="image/*"
-                  class="form-control form-control-sm mb-2"
-                />
-                <input
-                  id="unitImg"
-                  type="text"
-                  class="form-control form-control-sm"
-                  placeholder="Or paste image URL"
-                />
+                <label class="form-label">Unit Images</label>
+
+                <!-- File Upload Input -->
+                <div class="mb-2">
+                  <label class="small text-muted d-block mb-1"
+                    >Upload File</label
+                  >
+                  <input
+                    id="unitImgFile"
+                    type="file"
+                    accept="image/*"
+                    class="form-control form-control-sm mb-2"
+                    placeholder="Choose image..."
+                  />
+                </div>
+
+                <!-- URL Input -->
+                <div class="mb-2">
+                  <label class="small text-muted d-block mb-1"
+                    >Or Paste Image URL</label
+                  >
+                  <input
+                    id="unitImgUrl"
+                    type="text"
+                    class="form-control form-control-sm mb-2"
+                    placeholder="https://example.com/image.jpg"
+                  />
+                </div>
+
+                <!-- Upload Button -->
+                <button
+                  type="button"
+                  id="uploadUnitImageBtn"
+                  class="btn btn-primary btn-sm w-100 mb-2"
+                >
+                  <i class="fas fa-upload me-1"></i>Upload Image
+                </button>
+
+                <!-- Preview Image -->
                 <img
                   id="unitImgPreview"
                   src=""
@@ -237,8 +268,12 @@
                     margin-top: 8px;
                     display: none;
                     border-radius: 8px;
+                    border: 1px solid rgba(212, 175, 55, 0.3);
                   "
                 />
+
+                <!-- Image Gallery -->
+                <div id="unitImageGallery" class="mt-3"></div>
               </div>
 
               <div class="col-md-6">
@@ -278,7 +313,32 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="JS/api-client.js"></script>
     <script src="JS/auth-utils.js"></script>
     <script src="JS/project-units.js"></script>
+    <script>
+      (function() {
+        const btn  = document.getElementById('themeToggle');
+        const icon = document.getElementById('themeIcon');
+        function applyTheme(t) {
+          if (t === 'light') {
+            document.documentElement.classList.add('light-theme');
+            if (icon) { icon.className = 'fas fa-sun'; }
+          } else {
+            document.documentElement.classList.remove('light-theme');
+            if (icon) { icon.className = 'fas fa-moon'; }
+          }
+        }
+        applyTheme(localStorage.getItem('theme') || 'dark');
+        if (btn) {
+          btn.addEventListener('click', function() {
+            const isLight = document.documentElement.classList.toggle('light-theme');
+            const t = isLight ? 'light' : 'dark';
+            localStorage.setItem('theme', t);
+            applyTheme(t);
+          });
+        }
+      })();
+    </script>
   </body>
 </html>

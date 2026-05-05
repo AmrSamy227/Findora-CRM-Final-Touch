@@ -20,142 +20,54 @@
     />
     <link rel="stylesheet" href="CSS/styles.css" />
     <link rel="stylesheet" href="CSS/clients.css" />
+    <script src="JS/theme-init.js"></script>
   </head>
 
   <body>
-    <!--Navbar -->
     <nav class="navbar navbar-expand-lg">
       <div class="container nav-grid">
-        <a
-          class="nav-left mobile-bell position-relative"
-          href="notifications.html"
-          title="Notifications"
-        >
-          <i class="fas fa-bell"></i>
-          <span
-            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notification-counter"
-            style="display: none; font-size: 0.65rem"
-            >0</span
-          >
-        </a>
-
+        <div class="nav-left"></div>
         <a class="navbar-brand nav-center" href="index.html">FINDORA</a>
-
-        <button
-          class="navbar-toggler nav-right"
-          type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navContent"
-        >
-          ☰
+        <button class="navbar-toggler nav-right" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+          \u2630
         </button>
         <div class="collapse navbar-collapse" id="navContent">
-          <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-            <li class="nav-item">
-              <a class="nav-link" href="dashbord.html" data-page="dashbord.html"
-                >Dashboard</a
-              >
+          <ul class="navbar-nav ms-auto align-items-center">
+            <li class="nav-item" data-page="dashbord.html"><a class="nav-link" href="dashbord.html" data-i18n="dashboard">Dashboard</a></li>
+            <li class="nav-item" data-page="properities.html"><a class="nav-link" href="properities.html" data-i18n="properties">Properties</a></li>
+            <li class="nav-item" data-page="search.html"><a class="nav-link" href="search.html" data-i18n="search">Search</a></li>
+            <li class="nav-item" data-page="calendar.html"><a class="nav-link" href="calendar.html" data-i18n="calendar">Calendar</a></li>
+            <li class="nav-item" data-page="clients.html"><a class="nav-link active" href="clients.html" data-i18n="clients">Clients</a></li>
+            <li class="nav-item" data-page="hr-dashboard.html"><a class="nav-link" href="hr-dashboard.html" data-i18n="hr">HR</a></li>
+            <li class="nav-item" data-page="reports.html"><a class="nav-link" href="reports.html" data-i18n="reports">Reports</a></li>
+            <li class="nav-item ms-lg-2">
+                <button id="langToggle" class="btn-theme-minimal fw-bold" style="font-size: 0.8rem;">AR</button>
             </li>
-            <li class="nav-item">
-              <a
-                class="nav-link"
-                href="properities.html"
-                data-page="properities.html"
-                >Properities</a
-              >
+            <li class="nav-item ms-lg-2">
+                <a class="nav-link px-2 position-relative" href="notifications.html">
+                    <i class="fas fa-bell"></i>
+                    <span class="position-absolute top-2 start-100 translate-middle badge rounded-pill bg-danger notification-counter" style="display: none; font-size: 0.5rem; padding: 0.25rem 0.4rem;">0</span>
+                </a>
             </li>
-            <li class="nav-item">
-              <a class="nav-link" href="search.html" data-page="search.html"
-                >Search</a
-              >
-            </li>
-            <li class="nav-item">
-              <a
-                class="nav-link active"
-                href="clients.html"
-                data-page="clients.html"
-                >Clients</a
-              >
-            </li>
-            <li class="nav-item">
-              <a
-                class="nav-link"
-                href="hr-dashboard.html"
-                data-page="hr-dashboard.html"
-                >HR</a
-              >
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="calendar.html" data-page="calendar.html"
-                >Calendar</a
-              >
-            </li>
-
-            <li class="nav-item ms-lg-3 desktop-bell">
-              <a
-                class="nav-link position-relative"
-                href="notifications.html"
-                title="Notifications"
-              >
-                <i class="fas fa-bell"></i>
-                <span
-                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notification-counter"
-                  style="display: none; font-size: 0.65rem"
-                  >0</span
-                >
+            <li class="nav-item dropdown ms-lg-2">
+              <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="profileDropdown" data-bs-toggle="dropdown">
+                <img src="https://i.pravatar.cc/40" class="rounded-circle" width="34" height="34" />
               </a>
-            </li>
-
-            <li class="nav-item dropdown ms-3">
-              <a
-                class="nav-link dropdown-toggle d-flex align-items-center"
-                href="#"
-                id="profileDropdown"
-                role="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-              >
-                <img
-                  src="https://i.pravatar.cc/40"
-                  alt="Profile"
-                  class="rounded-circle"
-                  width="40"
-                  height="40"
-                  style="object-fit: cover; border: 2px solid #1f7aec"
-                />
-              </a>
-              <ul
-                class="dropdown-menu dropdown-menu-end shadow"
-                aria-labelledby="profileDropdown"
-              >
-                <li>
-                  <a class="dropdown-item d-flex align-items-center" href="#">
-                    <i class="bi bi-person-circle me-2"></i> Profile
-                  </a>
-                </li>
-                <li>
-                  <a class="dropdown-item d-flex align-items-center" href="#">
-                    <i class="bi bi-gear me-2"></i> Settings
-                  </a>
-                </li>
-                <li><hr class="dropdown-divider" /></li>
-                <li>
-                  <a
-                    class="dropdown-item d-flex align-items-center text-danger"
-                    href="#"
-                    id="logoutBtn"
-                  >
-                    <i class="bi bi-box-arrow-right me-2"></i> Logout
-                  </a>
-                </li>
+              <ul class="dropdown-menu dropdown-menu-end bg-dark">
+                <li><a class="dropdown-item text-light" href="profile.html" data-i18n="profile">Profile</a></li>
+                <li><hr class="dropdown-divider bg-secondary" /></li>
+                <li><a class="dropdown-item text-danger" href="#" id="logoutBtn" data-i18n="logout">Logout</a></li>
               </ul>
             </li>
+            <li class="nav-item">
+                <button id="themeToggle" class="btn-theme-minimal">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                </button>
+            </li>
           </ul>
-
-          <div class="ms-3">
-            <!-- Back button removed (only in HR page) -->
-          </div>
         </div>
+      </div>
+    </nav>
       </div>
     </nav>
 
@@ -256,9 +168,10 @@
               <div class="mb-3">
                 <label for="contactStatus" class="form-label">Status</label>
                 <select class="form-select" id="contactStatus">
-                  <option value="Hot">Hot</option>
-                  <option value="Warm">Warm</option>
-                  <option value="Cold">Cold</option>
+                  <option value="new">New</option>
+                  <option value="contacted">Contacted</option>
+                  <option value="qualified">Qualified</option>
+                  <option value="lost">Lost</option>
                 </select>
               </div>
 
@@ -329,9 +242,10 @@
               <div class="mb-3">
                 <label class="form-label">Status</label>
                 <select class="form-select" id="editStatus">
-                  <option value="Hot">Hot</option>
-                  <option value="Warm">Warm</option>
-                  <option value="Cold">Cold</option>
+                  <option value="new">New</option>
+                  <option value="contacted">Contacted</option>
+                  <option value="qualified">Qualified</option>
+                  <option value="lost">Lost</option>
                 </select>
               </div>
 

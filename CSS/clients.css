@@ -4,16 +4,6 @@
 
 body {
   background: var(--bg-dark) !important;
-  background-image: radial-gradient(
-      circle at 20% 50%,
-      rgba(212, 175, 55, 0.05) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      circle at 80% 80%,
-      rgba(212, 175, 55, 0.05) 0%,
-      transparent 50%
-    );
   color: var(--text-primary) !important;
   font-family: "Poppins", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   margin: 0;
@@ -23,10 +13,10 @@ body {
 
 /* ===== Navbar ===== */
 nav.navbar {
-  background: rgba(26, 26, 26, 0.95) !important;
+  background: var(--bg-card) !important;
   backdrop-filter: blur(10px);
   box-shadow: var(--shadow-sm);
-  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+  border-bottom: 1px solid var(--border-color);
   padding: 1rem 2rem;
 }
 
@@ -241,10 +231,10 @@ main.container {
 
 /* ===== Table ===== */
 table {
-  background: var(--bg-medium);
+  background: var(--bg-card);
   border-collapse: separate;
   border-spacing: 0;
-  border: 1px solid var(--primary-gold);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   overflow: hidden;
   box-shadow: var(--shadow-md);
@@ -270,12 +260,12 @@ tbody td {
   font-size: 0.9rem;
   vertical-align: middle;
   color: var(--text-secondary);
-  border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+  border-bottom: 1px solid var(--border-color);
   transition: all 0.3s ease;
 }
 
 tbody tr:hover td {
-  background: var(--bg-hover);
+  background: rgba(212, 175, 55, 0.05);
   color: var(--text-primary);
 }
 
@@ -307,21 +297,19 @@ tbody td:first-child {
 }
 
 /* ===== Form Controls ===== */
-.form-control {
-  background: var(--bg-medium) !important;
-  border: 2px solid var(--primary-gold) !important;
+.form-control, .form-select {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
   color: var(--text-primary) !important;
   border-radius: 10px;
   padding: 0.75rem 1rem;
   transition: all 0.3s ease;
 }
 
-.form-control:focus {
+.form-control:focus, .form-select:focus {
   outline: none;
-  border-color: var(--primary-gold-light) !important;
-  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.2);
-  background: var(--bg-hover) !important;
-  transform: translateY(-2px);
+  border-color: var(--primary-gold) !important;
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1);
 }
 
 .form-control::placeholder {

@@ -19,6 +19,107 @@
   --shadow-lg: 0 12px 34px rgba(0, 0, 0, 0.6);
 }
 
+/* ── Light theme overrides ─────────────────────────────── */
+.light-theme {
+  --bg-dark:    #f0f2f5;
+  --bg-medium:  #ffffff;
+  --bg-card:    #ffffff;
+  --bg-hover:   #f5f5f5;
+  --text-primary:   #1a1a1a;
+  --text-secondary: #444444;
+  --text-muted:     #666666;
+  --border-color:   rgba(0,0,0,0.12);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.07);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.1);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.14);
+}
+
+/* Smooth transitions on everything */
+*, *::before, *::after {
+  transition: background-color 0.3s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* ── Light: navbar ──────────────────────────────────────── */
+.light-theme .navbar {
+  background: rgba(255,255,255,0.97) !important;
+  border-bottom-color: rgba(212,175,55,0.2);
+}
+.light-theme .navbar-nav .nav-link:hover,
+.light-theme .navbar-nav .nav-link.active {
+  color: #1a1a1a !important;
+}
+.light-theme .nav-right { color: #1a1a1a; }
+.light-theme .navbar-toggler { color: #1a1a1a; }
+
+/* ── Light: main property card ─────────────────────────── */
+.light-theme .property-card {
+  background: #ffffff;
+  border-color: rgba(212,175,55,0.15);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+
+/* ── Light: gallery ────────────────────────────────────── */
+.light-theme .gallery-main { background: #e8eaed; }
+.light-theme .gallery-btn {
+  background: rgba(255,255,255,0.85);
+  color: #1a1a1a;
+  border-color: rgba(212,175,55,0.4);
+}
+.light-theme .gallery-btn:hover {
+  background: rgba(212,175,55,0.15);
+  color: #1a1a1a;
+}
+
+/* ── Light: feature cards ──────────────────────────────── */
+.light-theme .feature-card {
+  background: #f8f9fa;
+  border-color: rgba(0,0,0,0.1);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.light-theme .feature-card strong { color: #1a1a1a; }
+.light-theme .feature-card small  { color: #666; }
+
+/* ── Light: side card ──────────────────────────────────── */
+.light-theme .side-card {
+  background: #ffffff;
+  border-color: rgba(0,0,0,0.1);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+.light-theme .map-wrap { background: #e8eaed; border-color: rgba(0,0,0,0.1); }
+
+/* ── Light: dropdown ───────────────────────────────────── */
+.light-theme .dropdown-menu {
+  background: #ffffff;
+  border-color: rgba(0,0,0,0.1);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+.light-theme .dropdown-item { color: #1a1a1a; }
+.light-theme .dropdown-item:hover { background: #f5f5f5; }
+
+/* ── Light: agent box ──────────────────────────────────── */
+.light-theme .agent-box {
+  background: #f8f9fa;
+  border-color: rgba(0,0,0,0.1);
+}
+.light-theme .agent-box .form-select {
+  background: #ffffff;
+  color: #1a1a1a;
+  border-color: rgba(212,175,55,0.4);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--primary-gold-dark) 50%),
+    linear-gradient(135deg, var(--primary-gold-dark) 50%, transparent 50%);
+}
+
+/* ── Light: mobile actions bar ─────────────────────────── */
+.light-theme .mobile-actions {
+  background: rgba(240,242,245,0.95);
+  border-top-color: rgba(212,175,55,0.2);
+}
+
+/* ── Light: description text ───────────────────────────── */
+.light-theme .description { color: #444; }
+
+
 body {
   background: var(--bg-dark);
   color: var(--text-primary);

@@ -4,111 +4,387 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FINDORA – Welcome</title>
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="description" content="FINDORA – Your Smart Real Estate CRM. Organize properties, track clients, and close deals faster." />
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    
+    <!-- Styles -->
     <link rel="stylesheet" href="CSS/styles.css" />
     <link rel="stylesheet" href="CSS/index.css" />
-
-    <script
-      src="https://kit.fontawesome.com/a076d05399.js"
-      crossorigin="anonymous"
-    ></script>
+    
+    <script src="JS/theme-init.js"></script>
   </head>
   <body>
-    <nav class="navbar navbar-expand-lg">
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar navbar-expand-lg fixed-top">
       <div class="container d-flex align-items-center">
         <a class="navbar-brand" href="index.html">FINDORA</a>
-        <button
-          class="navbar-toggler ms-auto"
-          type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navContent"
-        >
-          ☰
+        <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+          &#9776;
         </button>
         <div class="collapse navbar-collapse" id="navContent">
-          <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-            <li class="nav-item">
-              <a class="nav-link active" href="index.html">Home</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="About.html">About</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="#contact">Contact</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="pricing.html">Pricing</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="customers.html">Customers</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="login.html">Login</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="signup.html">Sign Up</a>
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
+            <li class="nav-item"><a class="nav-link active" href="index.html">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="About.html">About</a></li>
+            <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+            <li class="nav-item"><a class="nav-link" href="pricing.html">Pricing</a></li>
+            <li class="nav-item"><a class="nav-link" href="customers.html">Customers</a></li>
+            <li class="nav-item"><a class="nav-link" href="login.html">Login</a></li>
+            <li class="nav-item"><a class="nav-link" href="pricing.html">Sign Up</a></li>
+            <li class="nav-item ms-lg-2">
+              <button id="themeToggle" class="btn-theme-minimal" title="Toggle theme">
+                <i class="fas fa-moon" id="themeIcon"></i>
+              </button>
             </li>
           </ul>
         </div>
       </div>
     </nav>
-    <section id="home" class="hero">
-      <div class="hero-text">
-        <h1>Welcome to FINDORA</h1>
-        <p>
-          Your Smart Real Estate Assistant – organize properties, track clients,
-          and close deals faster.
-        </p>
-        <div class="get-started mt-3">
-          <a href="signup.html">Get Started</a>
+
+    <!-- ===== HERO SECTION ===== -->
+    <section id="home" class="hero-section">
+      <div class="container position-relative z-1">
+        <div class="row align-items-center">
+          <div class="col-lg-7 hero-text-col">
+            <h1 class="hero-title">Welcome to <span class="gold-text">FINDORA</span></h1>
+            <p class="hero-subtitle">
+              Your Smart Real Estate Assistant – organize properties, track clients, and close deals faster.
+            </p>
+            <div class="hero-actions">
+              <a href="pricing.html" class="btn-primary-custom">
+                Get Started <i class="fas fa-arrow-right ms-2"></i>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
-      <img src="img/a951b2a037f66894abdbdf3673df3271.png" alt="Real Estate" />
-    </section>
-
-    <section id="about" class="about-section">
-      <h2>About FINDORA</h2>
-      <p>
-        FINDORA is a platform that helps real estate brokers and companies keep
-        everything in one smart dashboard – property listings, client requests,
-        and deals. Say goodbye to clutter and start working smarter.
-      </p>
-
-      <a href="about.html" class="see-more-btn">
-        See more
-        <span class="see-more-arrow">→</span>
-      </a>
-    </section>
-
-    <section id="contact" class="contact-section">
-      <h2>Contact Us</h2>
-      <p>Have questions? Fill the form below and we will get back to you.</p>
-      <form class="contact-form">
-        <input type="text" placeholder="Your Name" />
-        <input type="email" placeholder="Your Email" />
-        <textarea placeholder="Your Message"></textarea>
-        <button type="button">Send Message</button>
-      </form>
-    </section>
-
-    <footer>
-      <div class="social-icons">
-        <i class="fab fa-twitter"></i>
-        <i class="fab fa-facebook"></i>
-        <i class="fab fa-instagram"></i>
+      
+      <!-- Right Side Edge-Aligned Image -->
+      <div class="hero-edge-image">
+        <img src="img/Picsart_26-05-04_02-05-13-799.png" alt="Real Estate CRM Dashboard Illustration" />
       </div>
-      <p>© 2025 FINDORA. All rights reserved.</p>
+    </section>
+
+    <!-- ===== TRUSTED BY (LOGOS) ===== -->
+    <section class="trusted-by-section">
+      <div class="container text-center">
+        <p class="trusted-title">TRUSTED BY TOP REAL ESTATE AGENCIES</p>
+        <div class="trusted-logos">
+          <div class="logo-item fw-bold">Century 21</div>
+          <div class="logo-item fw-bold">RE/MAX</div>
+          <div class="logo-item fw-bold">Keller Williams</div>
+          <div class="logo-item fw-bold">Coldwell Banker</div>
+          <div class="logo-item fw-bold">Compass</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FEATURES GRID ===== -->
+    <section id="features" class="features-section section-padding reveal">
+      <div class="container">
+        <div class="text-center section-header">
+          <h2 class="section-title">Everything You Need in <span class="gold-text">One Dashboard</span></h2>
+          <p class="section-desc">Powerful tools to manage your entire real estate workflow.</p>
+        </div>
+        
+        <div class="row g-4 mt-4">
+          <!-- Feature 1 -->
+          <div class="col-md-4">
+            <div class="feature-card">
+              <div class="feature-icon">
+                <i class="fas fa-building"></i>
+              </div>
+              <h3>Organize Properties</h3>
+              <p>Centralize listings, view detailed data, and manage photos all in one secure place.</p>
+            </div>
+          </div>
+          <!-- Feature 2 -->
+          <div class="col-md-4">
+            <div class="feature-card">
+              <div class="feature-icon">
+                <i class="fas fa-users"></i>
+              </div>
+              <h3>Track Clients</h3>
+              <p>Keep detailed profiles, monitor preference history, and manage your entire sales pipeline.</p>
+            </div>
+          </div>
+          <!-- Feature 3 -->
+          <div class="col-md-4">
+            <div class="feature-card">
+              <div class="feature-icon">
+                <i class="fas fa-handshake"></i>
+              </div>
+              <h3>Close Deals Faster</h3>
+              <p>Streamline contracts, facilitate communications, and speed up property closings significantly.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PERFORMANCE STATS ===== -->
+    <section class="stats-section reveal">
+      <div class="container">
+        <div class="row text-center g-4">
+          <div class="col-6 col-md-3 stat-item">
+            <h2 class="stat-number">500+</h2>
+            <p class="stat-label">USERS</p>
+          </div>
+          <div class="col-6 col-md-3 stat-item">
+            <h2 class="stat-number">10K+</h2>
+            <p class="stat-label">PROPERTIES</p>
+          </div>
+          <div class="col-6 col-md-3 stat-item">
+            <h2 class="stat-number">98%</h2>
+            <p class="stat-label">SATISFACTION</p>
+          </div>
+          <div class="col-6 col-md-3 stat-item">
+            <h2 class="stat-number">2x</h2>
+            <p class="stat-label">FASTER CLOSINGS</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HOW IT WORKS ===== -->
+    <section class="how-it-works-section section-padding reveal">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-lg-6 mb-5 mb-lg-0">
+            <h2 class="section-title mb-4">How It Works</h2>
+            <div class="step-item">
+              <div class="step-number">1</div>
+              <div class="step-content">
+                <h4>Onboard your Agency</h4>
+                <p>A streamlined team onboarded data, and manage photos effortlessly from day one.</p>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">2</div>
+              <div class="step-content">
+                <h4>Import Listings & Clients</h4>
+                <p>Keep profiles, preference history, and manage the sales pipeline efficiently.</p>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-number">3</div>
+              <div class="step-content">
+                <h4>Start Closing Deals</h4>
+                <p>Use our integrated tools to connect buyers with properties faster than ever.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6 text-center">
+            <img src="img/Gemini_Generated_Image_ecz4a2ecz4a2ecz4-removebg-preview.png" alt="How it works illustration" class="img-fluid  how-it-works-img" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TESTIMONIALS ===== -->
+    <section class="testimonials-section section-padding bg-alternate reveal">
+      <div class="container">
+        <div class="text-center section-header">
+          <h2 class="section-title">Loved by <span class="gold-text">Top Agents</span></h2>
+          <p class="section-desc">See what industry professionals say about FINDORA.</p>
+        </div>
+        
+        <div class="row g-4 mt-3">
+          <div class="col-md-6">
+            <div class="testimonial-card">
+              <i class="fas fa-quote-left quote-icon"></i>
+              <p class="testimonial-text">"FINDORA completely transformed how our agency operates. We've cut admin time in half and closed 30% more deals this quarter."</p>
+              <div class="testimonial-author">
+                <div class="author-avatar"><i class="fas fa-user-circle"></i></div>
+                <div class="author-info">
+                  <h5>Sarah Jenkins</h5>
+                  <span>Senior Broker, RE/MAX</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="testimonial-card">
+              <i class="fas fa-quote-left quote-icon"></i>
+              <p class="testimonial-text">"The smart dashboard gives me insights I never had before. My client retention rates are soaring and my team loves using the platform."</p>
+              <div class="testimonial-author">
+                <div class="author-avatar"><i class="fas fa-user-circle"></i></div>
+                <div class="author-info">
+                  <h5>Michael Chen</h5>
+                  <span>Managing Partner, Compass</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PRICING PREVIEW ===== -->
+    <section class="pricing-preview-section section-padding reveal">
+      <div class="container">
+        <div class="text-center section-header">
+          <h2 class="section-title">Simple, Transparent <span class="gold-text">Pricing</span></h2>
+          <p class="section-desc">Choose the plan that fits your business needs.</p>
+        </div>
+        
+        <div class="row g-4 mt-4 justify-content-center">
+          <div class="col-md-4">
+            <div class="pricing-card">
+              <h4>Starter</h4>
+              <p class="plan-desc">For independent agents.</p>
+              <div class="price"><span>$</span>29<span>/mo</span></div>
+              <ul class="pricing-features">
+                <li><i class="fas fa-check text-success"></i> Core CRM Features</li>
+                <li><i class="fas fa-check text-success"></i> Basic Property Listings</li>
+                <li><i class="fas fa-check text-success"></i> Email Support</li>
+              </ul>
+              <a href="pricing.html" class="btn-outline-custom w-100">Get Started</a>
+            </div>
+          </div>
+          
+          <div class="col-md-4">
+            <div class="pricing-card popular">
+              <div class="popular-badge">Most Popular</div>
+              <h4>Professional</h4>
+              <p class="plan-desc">For growing teams.</p>
+              <div class="price"><span>$</span>59<span>/mo</span></div>
+              <ul class="pricing-features">
+                <li><i class="fas fa-check text-success"></i> Everything in Starter</li>
+                <li><i class="fas fa-check text-success"></i> Advanced Analytics</li>
+                <li><i class="fas fa-check text-success"></i> Priority Support</li>
+              </ul>
+              <a href="pricing.html" class="btn-primary-custom w-100">Get Started</a>
+            </div>
+          </div>
+          
+          <div class="col-md-4">
+            <div class="pricing-card">
+              <h4>Enterprise</h4>
+              <p class="plan-desc">For large agencies.</p>
+              <div class="price"><span>$</span>99<span>/mo</span></div>
+              <ul class="pricing-features">
+                <li><i class="fas fa-check text-success"></i> Unlimited Listings</li>
+                <li><i class="fas fa-check text-success"></i> Custom Integrations</li>
+                <li><i class="fas fa-check text-success"></i> 24/7 Phone Support</li>
+              </ul>
+              <a href="pricing.html" class="btn-outline-custom w-100">Contact Sales</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CONTACT SECTION ===== -->
+    <section id="contact" class="contact-split-section section-padding bg-alternate reveal">
+      <div class="container">
+        <div class="row g-5 align-items-center">
+          <div class="col-lg-5">
+            <h2 class="section-title mb-4">Ready to Transform Your Business?</h2>
+            <p class="mb-4 text-secondary">Get in touch with our team to learn how FINDORA can help you scale your real estate operations.</p>
+            
+            <div class="contact-info-item">
+              <i class="fas fa-envelope gold-text"></i>
+              <span>support@findora.com</span>
+            </div>
+            <div class="contact-info-item">
+              <i class="fas fa-phone gold-text"></i>
+              <span>+1 (555) 123-4567</span>
+            </div>
+            <div class="contact-info-item">
+              <i class="fas fa-map-marker-alt gold-text"></i>
+              <span>123 Real Estate Blvd, NY</span>
+            </div>
+          </div>
+          
+          <div class="col-lg-7">
+            <div class="contact-form-card">
+              <form class="contact-form">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <input type="text" class="form-control" placeholder="Your Name" required />
+                  </div>
+                  <div class="col-md-6">
+                    <input type="email" class="form-control" placeholder="Your Email" required />
+                  </div>
+                  <div class="col-12">
+                    <textarea class="form-control" rows="4" placeholder="Your Message" required></textarea>
+                  </div>
+                  <div class="col-12">
+                    <button type="button" class="btn-primary-custom w-100 mt-2">Send Message</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+      <div class="container text-center">
+        <div class="social-icons mb-3">
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-facebook"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-linkedin"></i></a>
+        </div>
+        <div class="footer-links mb-3">
+          <a href="About.html">About Us</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="customers.html">Customers</a>
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+        </div>
+        <p>&#169; 2026 FINDORA. All rights reserved.</p>
+      </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
     <script src="JS/index.js"></script>
+    <script>
+      // Theme toggle for public pages
+      (function() {
+        const btn = document.getElementById('themeToggle');
+        const icon = document.getElementById('themeIcon');
+        function applyTheme(t) {
+          if (t === 'light') {
+            document.documentElement.classList.add('light-theme');
+            if (icon) icon.className = 'fas fa-sun';
+          } else {
+            document.documentElement.classList.remove('light-theme');
+            if (icon) icon.className = 'fas fa-moon';
+          }
+        }
+        applyTheme(localStorage.getItem('theme') || 'dark');
+        if (btn) {
+          btn.addEventListener('click', function() {
+            const isLight = document.documentElement.classList.toggle('light-theme');
+            const t = isLight ? 'light' : 'dark';
+            localStorage.setItem('theme', t);
+            applyTheme(t);
+          });
+        }
+      })();
+
+      // Navbar scroll effect
+      window.addEventListener('scroll', function() {
+        const navbar = document.querySelector('.navbar');
+        if (window.scrollY > 50) {
+          navbar.classList.add('scrolled');
+        } else {
+          navbar.classList.remove('scrolled');
+        }
+      });
+    </script>
   </body>
 </html>

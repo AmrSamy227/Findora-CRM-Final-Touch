@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FINDORAA CRM - Company Signup</title>
+    <link rel="stylesheet" href="CSS/bootstrap.css" />
+    <link rel="stylesheet" href="CSS/styles.css" />
+    <style>
+      :root {
+        --primary-color: #6366f1;
+        --primary-dark: #4f46e5;
+        --secondary-color: #ec4899;
+        --success-color: #10b981;
+        --danger-color: #ef4444;
+        --gray-light: #f3f4f6;
+        --gray-dark: #374151;
+      }
+
+      body {
+        background: linear-gradient(
+          135deg,
+          var(--primary-color) 0%,
+          var(--secondary-color) 100%
+        );
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        padding: 20px 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      .container-custom {
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+
+      .header-section {
+        text-align: center;
+        color: white;
+        margin-bottom: 40px;
+      }
+
+      .header-section h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .header-section p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+      }
+
+      .card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      }
+
+      .card-body {
+        padding: 40px;
+      }
+
+      /* PLAN SELECTION */
+      .plans-section {
+        margin-bottom: 50px;
+      }
+
+      .plans-title {
+        font-size: 1.8rem;
+        font-weight: 600;
+        margin-bottom: 30px;
+        color: var(--gray-dark);
+        text-align: center;
+      }
+
+      .plans-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+      }
+
+      .plan-card {
+        border: 2px solid var(--gray-light);
+        border-radius: 10px;
+        padding: 30px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: white;
+        position: relative;
+      }
+
+      .plan-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        border-color: var(--primary-color);
+      }
+
+      .plan-card.selected {
+        border-color: var(--primary-color);
+        background: linear-gradient(
+          135deg,
+          rgba(99, 102, 241, 0.05) 0%,
+          rgba(236, 72, 153, 0.05) 100%
+        );
+        box-shadow: 0 10px 25px rgba(99, 102, 241, 0.2);
+      }
+
+      .plan-card.selected::after {
+        content: "✓";
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--success-color);
+        color: white;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        font-weight: bold;
+      }
+
+      .plan-name {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--gray-dark);
+        margin-bottom: 15px;
+      }
+
+      .plan-price {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 5px;
+      }
+
+      .plan-price small {
+        font-size: 0.8rem;
+        color: #999;
+        font-weight: normal;
+      }
+
+      .plan-features {
+        list-style: none;
+        padding: 20px 0 0 0;
+        border-top: 1px solid var(--gray-light);
+        margin-top: 20px;
+        text-align: left;
+      }
+
+      .plan-features li {
+        padding: 8px 0;
+        color: #666;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+      }
+
+      .plan-features li::before {
+        content: "✓";
+        color: var(--success-color);
+        font-weight: bold;
+        margin-right: 10px;
+        font-size: 1.1rem;
+      }
+
+      /* FORM SECTION */
+      .form-section {
+        background: white;
+        border-radius: 12px;
+        padding: 40px;
+        margin-bottom: 30px;
+      }
+
+      .form-section h2 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 30px;
+        color: var(--gray-dark);
+      }
+
+      .form-group {
+        margin-bottom: 25px;
+      }
+
+      .form-group label {
+        font-weight: 600;
+        color: var(--gray-dark);
+        margin-bottom: 8px;
+        display: block;
+        font-size: 0.95rem;
+      }
+
+      .form-group input,
+      .form-group textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid var(--gray-light);
+        border-radius: 8px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        font-family: inherit;
+      }
+
+      .form-group input:focus,
+      .form-group textarea:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+      }
+
+      /* PAYMENT SECTION */
+      .payment-section {
+        background: var(--gray-light);
+        border-radius: 12px;
+        padding: 30px;
+        margin-bottom: 30px;
+      }
+
+      .payment-section h3 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: var(--gray-dark);
+      }
+
+      .fake-notice {
+        background: #fef3c7;
+        border: 1px solid #fcd34d;
+        border-radius: 8px;
+        padding: 12px 15px;
+        margin-bottom: 20px;
+        color: #92400e;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+      }
+
+      .fake-notice::before {
+        content: "ℹ";
+        font-weight: bold;
+        margin-right: 10px;
+        font-size: 1.1rem;
+      }
+
+      .payment-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+
+      .payment-grid.full {
+        grid-template-columns: 1fr;
+      }
+
+      /* BUTTON */
+      .btn-submit {
+        width: 100%;
+        padding: 15px;
+        font-size: 1.05rem;
+        font-weight: 600;
+        border: none;
+        border-radius: 8px;
+        background: linear-gradient(
+          135deg,
+          var(--primary-color) 0%,
+          var(--secondary-color) 100%
+        );
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-top: 20px;
+      }
+
+      .btn-submit:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+      }
+
+      .btn-submit:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      .btn-submit:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      /* LOADING STATE */
+      .spinner {
+        display: none;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-top: 3px solid white;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        animation: spin 1s linear infinite;
+        margin-right: 10px;
+        vertical-align: middle;
+      }
+
+      .btn-submit.loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .btn-submit.loading .spinner {
+        display: inline-block;
+      }
+
+      .btn-submit.loading span {
+        margin-left: 10px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ALERTS */
+      .alert {
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: none;
+      }
+
+      .alert.show {
+        display: block;
+        animation: slideIn 0.3s ease;
+      }
+
+      .alert-success {
+        background: #ecfdf5;
+        color: #065f46;
+        border-left: 4px solid var(--success-color);
+      }
+
+      .alert-danger {
+        background: #fef2f2;
+        color: #7f1d1d;
+        border-left: 4px solid var(--danger-color);
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 768px) {
+        .header-section h1 {
+          font-size: 1.8rem;
+        }
+
+        .plans-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .payment-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .card-body {
+          padding: 25px;
+        }
+
+        .form-section {
+          padding: 25px;
+        }
+
+        .payment-section {
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container-custom">
+      <div class="header-section">
+        <h1>FINDORAA CRM</h1>
+        <p>Start Your Free Trial Today</p>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <!-- ALERTS -->
+          <div id="successAlert" class="alert alert-success">
+            <strong>Success!</strong> Your account has been created. Please
+            check your email for login credentials.
+          </div>
+          <div id="errorAlert" class="alert alert-danger">
+            <strong>Error!</strong> <span id="errorMessage"></span>
+          </div>
+
+          <!-- PLAN SELECTION -->
+          <div class="plans-section">
+            <h2 class="plans-title">Select Your Plan</h2>
+            <div class="plans-grid" id="plansContainer">
+              <!-- Plans loaded by JavaScript -->
+            </div>
+          </div>
+
+          <!-- FORM SECTION -->
+          <div class="form-section">
+            <h2>Company Information</h2>
+            <form id="signupForm">
+              <div class="form-group">
+                <label for="companyName">Company Name *</label>
+                <input
+                  type="text"
+                  id="companyName"
+                  name="companyName"
+                  placeholder="Your Company Name"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  placeholder="admin@company.com"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="phone">Phone Number *</label>
+                <input
+                  type="tel"
+                  id="phone"
+                  name="phone"
+                  placeholder="+1 (555) 123-4567"
+                  required
+                />
+              </div>
+            </form>
+          </div>
+
+          <!-- PAYMENT SECTION -->
+          <div class="payment-section">
+            <h3>Payment Information</h3>
+            <div class="fake-notice">
+              This is a demo payment form. No real payment processing occurs.
+            </div>
+            <form id="paymentForm">
+              <div class="payment-grid full">
+                <div class="form-group">
+                  <label for="cardNumber">Card Number</label>
+                  <input
+                    type="text"
+                    id="cardNumber"
+                    name="cardNumber"
+                    placeholder="1234 5678 9012 3456"
+                    maxlength="19"
+                  />
+                </div>
+              </div>
+
+              <div class="payment-grid">
+                <div class="form-group">
+                  <label for="cardExpiry">Expiry Date</label>
+                  <input
+                    type="text"
+                    id="cardExpiry"
+                    name="cardExpiry"
+                    placeholder="MM/YY"
+                    maxlength="5"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="cardCvv">CVV</label>
+                  <input
+                    type="text"
+                    id="cardCvv"
+                    name="cardCvv"
+                    placeholder="123"
+                    maxlength="4"
+                  />
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- SUBMIT BUTTON -->
+          <button
+            type="submit"
+            form="signupForm"
+            class="btn-submit"
+            id="submitBtn"
+          >
+            <span class="spinner"></span>
+            <span>Pay & Create Account</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="JS/company-signup.js"></script>
+  </body>
+</html>

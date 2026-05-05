@@ -1,23 +1,16 @@
 :root {
-  --primary-gold: #ffc300;
-  --dark-bg: #1a1a1a;
-  --light-text: #f0f0f0;
-  --secondary-text: #b0b0b0;
-  --card-bg: #282828;
-  --border-color: #383838;
   --success-color: #28a745;
   --danger-color: #dc3545;
-  --info-color: #17a2b8;
 }
 
 body {
-  background: var(--dark-bg);
-  color: var(--light-text);
+  background: var(--bg-dark);
+  color: var(--text-primary);
   font-family: "Poppins", sans-serif;
 }
 
 .navbar {
-  background: var(--dark-bg);
+  background: var(--bg-card);
   border-bottom: 1px solid var(--border-color);
 }
 .navbar-brand {
@@ -26,7 +19,7 @@ body {
   letter-spacing: 2px;
 }
 .nav-link {
-  color: var(--light-text) !important;
+  color: var(--text-primary) !important;
   transition: 0.3s;
 }
 .nav-link:hover,
@@ -37,7 +30,7 @@ body {
 }
 
 .kpi-card {
-  background: var(--card-bg);
+  background: var(--bg-card);
   border-radius: 12px;
   padding: 1.5rem;
   border: 1px solid var(--border-color);
@@ -56,17 +49,18 @@ body {
   font-size: 2.2rem;
   font-weight: 700;
   line-height: 1;
+  color: var(--text-primary);
 }
 .kpi-label {
   font-size: 0.85rem;
-  color: var(--secondary-text);
+  color: var(--text-muted);
   text-transform: uppercase;
 }
 
 /* Tables */
 .table-dark {
-  --bs-table-bg: var(--card-bg);
-  --bs-table-color: var(--light-text);
+  --bs-table-bg: var(--bg-card);
+  --bs-table-color: var(--text-primary);
   --bs-table-border-color: var(--border-color);
 }
 .table-dark thead th {
@@ -74,13 +68,13 @@ body {
   color: var(--primary-gold);
 }
 .table-dark tbody tr:hover {
-  background: #353535;
+  background: rgba(212, 175, 55, 0.05);
   cursor: pointer;
 }
 
 /* Placeholder */
 .chart-placeholder {
-  background: var(--card-bg);
+  background: var(--bg-card);
   height: 300px;
   border-radius: 12px;
   padding: 1.5rem;
@@ -88,7 +82,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--secondary-text);
+  color: var(--text-muted);
   font-size: 1.2rem;
 }
 
@@ -97,14 +91,14 @@ body {
   color: var(--primary-gold) !important;
 }
 .text-secondary-muted {
-  color: var(--secondary-text) !important;
+  color: var(--text-muted) !important;
 }
 .bg-gold-light {
   background: rgba(255, 195, 0, 0.1);
   border-color: var(--primary-gold);
 }
 .empty-row td {
-  color: var(--secondary-text);
+  color: var(--text-muted);
 }
 .rank-1 {
   background: rgba(255, 215, 0, 0.1);
@@ -119,9 +113,9 @@ body {
 /* Modal styles */
 .modal .form-control,
 .modal .form-select {
-  background: var(--dark-bg);
+  background: var(--bg-dark);
   border-color: var(--border-color);
-  color: var(--light-text);
+  color: var(--text-primary);
 }
 .modal .form-control::placeholder {
   color: #8f8f8f;
@@ -139,23 +133,23 @@ body {
 .btn-add {
   background: var(--primary-gold);
   border-color: var(--primary-gold);
-  color: var(--dark-bg);
+  color: var(--bg-dark);
 }
 .btn-add:hover {
   background: #e6ac00;
   border-color: #e6ac00;
-  color: var(--dark-bg);
+  color: var(--bg-dark);
 }
 
 /* Extracted inline modal style */
 .add-employee-modal-content {
-  background: var(--card-bg);
+  background: var(--bg-card);
   border-color: var(--border-color);
 }
 .save-employee-btn {
   background: var(--primary-gold);
   border-color: var(--primary-gold);
-  color: var(--dark-bg);
+  color: var(--bg-dark);
 }
 
 /* Navbar toggler */
@@ -308,4 +302,3 @@ body {
     font-size: 0.75rem !important;
   }
 }
-

@@ -1,12 +1,11 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Properities — Findora</title>
+    <title>Properties — Findora</title>
 
     <link rel="stylesheet" href="CSS/styles.css" />
-
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
       rel="stylesheet"
@@ -23,11 +22,20 @@
       href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
-
     <link rel="stylesheet" href="CSS/properities.css" />
+    <script>
+      (function() {
+        const theme = localStorage.getItem("theme") || "dark";
+        if (theme === "light") document.documentElement.classList.add("light-theme");
+        const lang = localStorage.getItem("lang") || "en";
+        document.documentElement.setAttribute("lang", lang);
+        document.documentElement.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+      })();
+    </script>
   </head>
 
   <body>
+    <!-- Navbar -->
     <nav class="navbar navbar-expand-lg">
       <div class="container nav-grid">
         <a
@@ -42,9 +50,7 @@
             >0</span
           >
         </a>
-
         <a class="navbar-brand nav-center" href="index.html">FINDORA</a>
-
         <button
           class="navbar-toggler nav-right"
           type="button"
@@ -54,102 +60,40 @@
           ☰
         </button>
         <div class="collapse navbar-collapse" id="navContent">
-          <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-            <li class="nav-item">
-              <a class="nav-link" href="dashbord.html" data-page="dashbord.html"
-                >Dashboard</a
-              >
+          <ul class="navbar-nav ms-auto align-items-center">
+            <li class="nav-item" data-page="dashbord.html"><a class="nav-link" href="dashbord.html" data-i18n="dashboard">Dashboard</a></li>
+            <li class="nav-item" data-page="properities.html"><a class="nav-link active" href="properities.html" data-i18n="properties">Properties</a></li>
+            <li class="nav-item" data-page="search.html"><a class="nav-link" href="search.html" data-i18n="search">Search</a></li>
+            <li class="nav-item" data-page="calendar.html"><a class="nav-link" href="calendar.html" data-i18n="calendar">Calendar</a></li>
+            <li class="nav-item" data-page="clients.html"><a class="nav-link" href="clients.html" data-i18n="clients">Clients</a></li>
+            <li class="nav-item" data-page="hr-dashboard.html"><a class="nav-link" href="hr-dashboard.html" data-i18n="hr">HR</a></li>
+            <li class="nav-item" data-page="reports.html"><a class="nav-link" href="reports.html" data-i18n="reports">Reports</a></li>
+            
+            <li class="nav-item ms-lg-2">
+                <button id="langToggle" class="btn-theme-minimal fw-bold" style="font-size: 0.8rem;">AR</button>
             </li>
-            <li class="nav-item">
-              <a
-                class="nav-link active"
-                href="properities.html"
-                data-page="properities.html"
-                >Properities</a
-              >
+            <li class="nav-item ms-lg-2">
+                <a class="nav-link px-2 position-relative" href="notifications.html">
+                    <i class="fas fa-bell"></i>
+                    <span class="position-absolute top-2 start-100 translate-middle badge rounded-pill bg-danger notification-counter" style="display: none; font-size: 0.5rem; padding: 0.25rem 0.4rem;">0</span>
+                </a>
             </li>
-            <li class="nav-item">
-              <a class="nav-link" href="search.html" data-page="search.html"
-                >Search</a
-              >
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="clients.html" data-page="clients.html"
-                >Clients</a
-              >
-            </li>
-            <li class="nav-item">
-              <a
-                class="nav-link"
-                href="hr-dashboard.html"
-                data-page="hr-dashboard.html"
-                >HR</a
-              >
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="calendar.html" data-page="calendar.html"
-                >Calendar</a
-              >
-            </li>
-            <li class="nav-item ms-lg-3 desktop-bell">
-              <a
-                class="nav-link position-relative"
-                href="notifications.html"
-                title="Notifications"
-              >
-                <i class="fas fa-bell"></i>
-                <span
-                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notification-counter"
-                  style="display: none; font-size: 0.65rem"
-                  >0</span
-                >
+            <li class="nav-item dropdown ms-lg-2">
+              <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="profileDropdown" data-bs-toggle="dropdown">
+                <img src="https://i.pravatar.cc/40" class="rounded-circle" width="34" height="34" />
               </a>
-            </li>
-            <li class="nav-item dropdown ms-3">
-              <a
-                class="nav-link dropdown-toggle d-flex align-items-center"
-                href="#"
-                id="profileDropdown"
-                role="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-              >
-                <img
-                  src="https://i.pravatar.cc/40"
-                  alt="Profile"
-                  class="rounded-circle"
-                  width="40"
-                  height="40"
-                  style="object-fit: cover; border: 2px solid #1f7aec"
-                />
-              </a>
-              <ul
-                class="dropdown-menu dropdown-menu-end shadow"
-                aria-labelledby="profileDropdown"
-              >
-                <li>
-                  <a class="dropdown-item d-flex align-items-center" href="#">
-                    <i class="bi bi-person-circle me-2"></i> Profile
-                  </a>
-                </li>
-                <li>
-                  <a class="dropdown-item d-flex align-items-center" href="#">
-                    <i class="bi bi-gear me-2"></i> Settings
-                  </a>
-                </li>
-                <li><hr class="dropdown-divider" /></li>
-                <li>
-                  <a
-                    class="dropdown-item d-flex align-items-center text-danger"
-                    href="#"
-                  >
-                    <i class="bi bi-box-arrow-right me-2"></i> Logout
-                  </a>
-                </li>
+              <ul class="dropdown-menu dropdown-menu-end bg-dark">
+                <li><a class="dropdown-item text-light" href="profile.html" data-i18n="profile">Profile</a></li>
+                <li><hr class="dropdown-divider bg-secondary" /></li>
+                <li><a class="dropdown-item text-danger" href="#" id="logoutBtn" data-i18n="logout">Logout</a></li>
               </ul>
             </li>
+            <li class="nav-item">
+                <button id="themeToggle" class="btn-theme-minimal">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                </button>
+            </li>
           </ul>
-          <div class="ms-3"></div>
         </div>
       </div>
     </nav>
@@ -159,14 +103,11 @@
         class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4"
       >
         <div>
-          <h2 class="gold mb-1">
-            <i class="fas fa-city me-2"></i> Properities
-          </h2>
+          <h2 class="gold mb-1"><i class="fas fa-city me-2"></i>Properties</h2>
           <div class="muted">Browse your projects or units inventory.</div>
         </div>
-
-        <div class="d-flex align-items-center gap-2">
-          <div class="segmented" role="tablist" aria-label="View toggle">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <div class="segmented" role="tablist">
             <button id="btnProjects" class="active" type="button">
               <i class="fas fa-building me-2"></i>Projects
             </button>
@@ -174,11 +115,11 @@
               <i class="fas fa-home me-2"></i>Units
             </button>
           </div>
-
           <div id="adminActions"></div>
         </div>
       </div>
 
+      <!-- Filters -->
       <div class="page-card mb-4">
         <div class="row g-3 align-items-center">
           <div class="col-lg-6">
@@ -203,13 +144,15 @@
           </div>
         </div>
         <div class="small muted mt-2">
-          * Project filter & status filter apply only in Units view.
+          * Project filter &amp; status filter apply only in Units view.
         </div>
       </div>
 
       <div id="contentArea" class="row g-4"></div>
+      
     </main>
 
+    <!-- ====== Project Form Modal ====== -->
     <div
       class="modal fade"
       id="projectFormModal"
@@ -228,14 +171,39 @@
           </div>
           <div class="modal-body">
             <input type="hidden" id="projectId" />
+
             <div class="mb-3">
-              <label class="form-label">Project Name</label>
+              <label class="form-label"
+                >Project Name <span class="text-danger">*</span></label
+              >
               <input
                 id="projectName"
                 type="text"
                 class="form-control form-control-sm"
-                placeholder="Project name"
+                placeholder="Enter project name"
               />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label"
+                >City / Location <span class="text-danger">*</span></label
+              >
+              <input
+                id="projectLocation"
+                type="text"
+                class="form-control form-control-sm"
+                placeholder="Cairo, New Cairo, Giza..."
+              />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Description</label>
+              <textarea
+                id="projectDescription"
+                class="form-control form-control-sm"
+                rows="2"
+                placeholder="Project description"
+              ></textarea>
             </div>
 
             <div class="mb-3">
@@ -254,23 +222,13 @@
               />
               <img
                 id="projectImgPreview"
-                src="/placeholder.svg"
+                src=""
                 style="
                   max-width: 100%;
                   margin-top: 8px;
                   display: none;
                   border-radius: 8px;
                 "
-              />
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label">City / Location</label>
-              <input
-                id="projectLocation"
-                type="text"
-                class="form-control form-control-sm"
-                placeholder="Cairo, New Cairo, Giza..."
               />
             </div>
 
@@ -288,9 +246,192 @@
       </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="JS/auth-utils.js"></script>
+    <!-- ====== Unit Form Modal ====== -->
+    <div class="modal fade" id="unitFormModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content bg-dark text-light">
+          <div class="modal-header border-0">
+            <h5 class="modal-title" id="unitFormTitle">Edit Unit</h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="unitId" />
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label"
+                  >Unit Name <span class="text-danger">*</span></label
+                >
+                <input
+                  id="unitName"
+                  type="text"
+                  class="form-control form-control-sm"
+                  placeholder="Unit 101"
+                />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Unit Type</label>
+                <select id="unitType" class="form-select form-select-sm">
+                  <option value="Apartment">Apartment</option>
+                  <option value="Villa">Villa</option>
+                  <option value="Clinic">Clinic</option>
+                  <option value="Office">Office</option>
+                  <option value="Shop">Shop</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Area (m²)</label>
+                <input
+                  id="unitArea"
+                  type="number"
+                  step="0.01"
+                  class="form-control form-control-sm"
+                  placeholder="120"
+                />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Rooms</label>
+                <input
+                  id="unitRooms"
+                  type="number"
+                  min="1"
+                  class="form-control form-control-sm"
+                />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Bathrooms</label>
+                <input
+                  id="unitBathrooms"
+                  type="number"
+                  min="1"
+                  class="form-control form-control-sm"
+                />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Floor</label>
+                <input
+                  id="unitFloor"
+                  type="number"
+                  class="form-control form-control-sm"
+                />
+              </div>
+              <div class="col-md-8">
+                <label class="form-label">Price</label>
+                <input
+                  id="unitPrice"
+                  type="text"
+                  class="form-control form-control-sm"
+                  placeholder="e.g. 1200000"
+                />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Payment</label>
+                <select id="unitPayment" class="form-select form-select-sm">
+                  <option value="Cash">Cash</option>
+                  <option value="Installments">Installments</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Delivery</label>
+                <select id="unitDelivery" class="form-select form-select-sm">
+                  <option value="Immediate">Immediate</option>
+                  <option value="After period">After period</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Status</label>
+                <select id="unitStatus" class="form-select form-select-sm">
+                  <option value="Available">Available</option>
+                  <option value="Sold">Sold</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Unit Images</label>
 
+                <!-- File Upload Input -->
+                <div class="mb-2">
+                  <label class="small text-muted d-block mb-1"
+                    >Upload File</label
+                  >
+                  <input
+                    id="unitImgFile"
+                    type="file"
+                    accept="image/*"
+                    class="form-control form-control-sm mb-2"
+                    placeholder="Choose image..."
+                  />
+                </div>
+
+                <!-- URL Input -->
+                <div class="mb-2">
+                  <label class="small text-muted d-block mb-1"
+                    >Or Paste Image URL</label
+                  >
+                  <input
+                    id="unitImgUrl"
+                    type="text"
+                    class="form-control form-control-sm mb-2"
+                    placeholder="https://example.com/image.jpg"
+                  />
+                </div>
+
+                <!-- Upload Button -->
+                <button
+                  type="button"
+                  id="uploadUnitImageBtn"
+                  class="btn btn-primary btn-sm w-100 mb-2"
+                >
+                  <i class="fas fa-upload me-1"></i>Upload Image
+                </button>
+
+                <!-- Preview Image -->
+                <img
+                  id="unitImgPreview"
+                  src=""
+                  style="
+                    max-width: 100%;
+                    margin-top: 8px;
+                    display: none;
+                    border-radius: 8px;
+                    border: 1px solid rgba(212, 175, 55, 0.3);
+                  "
+                />
+
+                <!-- Image Gallery -->
+                <div id="unitImageGallery" class="mt-3"></div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Description</label>
+                <textarea
+                  id="unitDesc"
+                  class="form-control form-control-sm"
+                  rows="2"
+                  placeholder="Short description"
+                ></textarea>
+              </div>
+            </div>
+            <div class="text-end mt-3">
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                id="saveUnitBtn"
+              >
+                Save Unit
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="JS/common.js"></script>
+    <script src="JS/api-client.js"></script>
+    <script src="JS/auth-utils.js"></script>
     <script src="JS/properities.js"></script>
   </body>
 </html>

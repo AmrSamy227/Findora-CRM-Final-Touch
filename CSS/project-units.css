@@ -15,6 +15,86 @@
   --shadow-lg: 0 8px 32px rgba(212, 175, 55, 0.3);
 }
 
+/* ── Light theme overrides ─────────────────────────────── */
+.light-theme {
+  --bg-dark:    #f0f2f5;
+  --bg-medium:  #ffffff;
+  --bg-card:    #ffffff;
+  --bg-hover:   #f5f5f5;
+  --text-primary:   #1a1a1a;
+  --text-secondary: #444444;
+  --text-muted:     #666666;
+  --border-color:   rgba(0,0,0,0.12);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.07);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.1);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.14);
+}
+
+/* Smooth transitions on every element */
+*, *::before, *::after {
+  transition: background-color 0.3s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* ── Light: navbar ─────────────────────────────────────── */
+.light-theme .navbar {
+  background: rgba(255,255,255,0.97) !important;
+  border-bottom-color: rgba(212,175,55,0.2);
+}
+.light-theme .navbar-nav .nav-link:hover,
+.light-theme .navbar-nav .nav-link.active {
+  color: #1a1a1a !important;
+}
+.light-theme .nav-right { color: #1a1a1a; }
+
+/* ── Light: header & unit cards ───────────────────────── */
+.light-theme .header-card {
+  background: #ffffff;
+  border-color: rgba(212,175,55,0.25);
+}
+.light-theme .cover { background: #e8eaed; }
+.light-theme .unit-card {
+  background: #ffffff;
+  border-color: rgba(0,0,0,0.1);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+}
+.light-theme .unit-card:hover {
+  box-shadow: 0 6px 24px rgba(212,175,55,0.2);
+}
+
+/* ── Light: search / filter inputs ────────────────────── */
+.light-theme .search-input,
+.light-theme .filter-select {
+  background: #ffffff !important;
+  color: #1a1a1a !important;
+  border-color: rgba(212,175,55,0.5) !important;
+}
+
+/* ── Light: empty state ────────────────────────────────── */
+.light-theme .empty {
+  background: #f8f9fa;
+  border-color: rgba(0,0,0,0.12);
+  color: #666;
+}
+
+/* ── Light: modal ──────────────────────────────────────── */
+.light-theme .modal-content.bg-dark.text-light {
+  background: #ffffff !important;
+  color: #1a1a1a !important;
+  border-color: rgba(212,175,55,0.3);
+}
+.light-theme input.form-control-sm,
+.light-theme select.form-select-sm,
+.light-theme textarea.form-control-sm {
+  background: #f8f9fa !important;
+  color: #1a1a1a !important;
+  border-color: rgba(212,175,55,0.4) !important;
+}
+.light-theme .form-label { color: var(--primary-gold-dark); }
+
+/* ── Light: navbar toggler icon ───────────────────────── */
+.light-theme .navbar-toggler { color: #1a1a1a; }
+
+
 body {
   background: var(--bg-dark);
   color: var(--text-primary);

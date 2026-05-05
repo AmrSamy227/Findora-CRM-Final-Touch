@@ -17,7 +17,7 @@ a {
 }
 
 .navbar {
-  background: rgba(26, 26, 26, 0.95) !important;
+  background: var(--bg-card) !important;
   backdrop-filter: blur(10px);
   box-shadow: var(--shadow-sm);
   border-bottom: 1px solid rgba(212, 175, 55, 0.2);
@@ -31,7 +31,7 @@ a {
 }
 
 .nav-link {
-  color: var(--light-text) !important;
+  color: var(--text-primary) !important;
   transition: 0.25s;
 }
 
@@ -41,12 +41,13 @@ a {
 }
 
 .navbar .navbar-toggler {
-  color: #ffffff !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--primary-gold);
 }
 
 .navbar .navbar-toggler:focus,
 .navbar .navbar-toggler:hover {
-  color: #ffffff !important;
+  color: var(--primary-gold) !important;
 }
 
 
@@ -230,7 +231,7 @@ a {
 }
 
 .mini-stat {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg-medium);
   border: 1px solid rgba(212, 175, 55, 0.15);
   border-radius: 12px;
   padding: 0.9rem 1rem;
@@ -258,7 +259,7 @@ a {
 
 .hero-glass-card {
   width: min(360px, 100%);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--bg-card);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(212, 175, 55, 0.2);
   border-radius: 18px;
@@ -337,7 +338,7 @@ a {
 
 /* testimonials */
 .testimonial {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg-medium);
   border: 1px solid rgba(212, 175, 55, 0.15);
   padding: 0.9rem 1rem;
   border-radius: 12px;

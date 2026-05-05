@@ -1,41 +1,82 @@
+// ============================================================
+// JS/calendar.js — DB Integration (Removed localStorage)
+// ============================================================
+
 const $ = (s) => document.querySelector(s);
+const BASE_URL = window.BASE_URL || '';
 
 let currentDate = new Date();
+let eventsData = [];
 
-function getDealsData() {
-    return JSON.parse(localStorage.getItem("dealsData")) || [];
+// ── 1. HELPERS & NOTIFICATIONS ──────────────────────────────
+function updateNotificationCounter() {
+    fetch(`${BASE_URL}/api/notifications/list.php`)
+        .then(r => r.json())
+        .then(res => {
+            if (res.success && res.data && res.data.notifications) {
+                const unread = res.data.notifications.filter(n => parseInt(n.is_read) === 0).length;
+                const counters = document.querySelectorAll(".notification-counter");
+                counters.forEach(counter => {
+                    if (unread > 0) {
+                        counter.textContent = unread;
+                        counter.style.display = "inline-flex";
+                    } else {
+                        counter.style.display = "none";
+                    }
+                });
+            }
+        })
+        .catch(err => console.error("Notification load error", err));
 }
 
-function saveDealsData(deals) {
-    localStorage.setItem("dealsData", JSON.stringify(deals));
-    renderCalendar();
-    renderUpcomingDeals();
-    addNotification("Deal scheduled successfully!", "success");
+// ── 2. DATA LOADING ─────────────────────────────────────────
+async function loadEvents() {
+    try {
+        const response = await fetch(`${BASE_URL}/api/calendar/list.php`);
+        const result = await response.json();
+        if (result.success && result.data && result.data.events) {
+            eventsData = result.data.events;
+            renderCalendar();
+            renderUpcomingDeals();
+        }
+    } catch (e) {
+        console.error("Error loading events:", e);
+    }
 }
 
-function addNotification(message, type = "info") {
-    const notif = {
-        id: crypto.randomUUID(),
-        type: "deal",
-        title: "Deal Updated",
-        text: message,
-        timestamp: new Date().toISOString(),
-        read: false,
-    };
-
-    const notifs = JSON.parse(localStorage.getItem("notificationsData")) || [];
-    notifs.unshift(notif);
-    localStorage.setItem("notificationsData", JSON.stringify(notifs));
+async function loadUsersForDropdown() {
+    try {
+        const response = await fetch(`${BASE_URL}/api/users/list.php`, { credentials: "include" });
+        const result = await response.json();
+        if (result.success && result.data) {
+            const select = $("#dealAgent");
+            if (!select) return;
+            
+            // Keep the default option
+            select.innerHTML = '<option value="">Myself (Default)</option>';
+            
+            result.data.forEach(user => {
+                // Don't add if it's the current user (handled by default option)
+                if (window.__user && parseInt(user.id) === parseInt(window.__user.id)) return;
+                
+                const option = document.createElement("option");
+                option.value = user.id;
+                option.textContent = user.name + (user.role ? ` (${user.role})` : '');
+                select.appendChild(option);
+            });
+        }
+    } catch (e) {
+        console.error("Error loading users:", e);
+    }
 }
 
+// ── 3. CALENDAR RENDERING ───────────────────────────────────
 function renderCalendar() {
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
 
     const firstDay = new Date(year, month, 1);
     const lastDay = new Date(year, month + 1, 0);
-
-    const deals = getDealsData();
 
     $("#monthYear").textContent = firstDay.toLocaleString("default", {
         month: "long",
@@ -63,15 +104,16 @@ function renderCalendar() {
     for (let day = 1; day <= lastDay.getDate(); day++) {
         const date = new Date(year, month, day);
         const isToday = date.toDateString() === new Date().toDateString();
-        const dateStr = date.toISOString().split("T")[0];
+        // Local offset aware string
+        const dateStr = date.toLocaleDateString('en-CA'); // format: YYYY-MM-DD
 
-        const dayDeals = deals.filter((d) => d.date === dateStr);
+        const dayEvents = eventsData.filter((e) => e.event_date === dateStr);
 
         let html = `<div class="day-cell ${isToday ? "today" : ""}">
                         <div class="day-number">${day}</div>`;
 
-        dayDeals.forEach((d) => {
-            html += `<div class="day-event" title="${d.title}">${d.type}</div>`;
+        dayEvents.forEach((ev) => {
+            html += `<div class="day-event" title="${ev.title}">${ev.title}</div>`;
         });
 
         html += `</div>`;
@@ -85,25 +127,25 @@ function renderCalendar() {
     }
 }
 
+// ── 4. UPCOMING EVENTS ──────────────────────────────────────
 function renderUpcomingDeals() {
-    const deals = getDealsData();
-    const today = new Date().toISOString().split("T")[0];
+    const today = new Date().toLocaleDateString('en-CA');
 
-    const upcoming = deals
-        .filter((d) => d.date >= today)
-        .sort((a, b) => new Date(a.date) - new Date(b.date))
+    const upcoming = eventsData
+        .filter((e) => e.event_date >= today)
+        .sort((a, b) => new Date(a.event_date) - new Date(b.event_date))
         .slice(0, 6);
 
     const container = $("#upcomingDeals");
     container.innerHTML = "";
 
     if (upcoming.length === 0) {
-        container.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: var(--text-secondary);">No upcoming deals scheduled</div>`;
+        container.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: var(--text-secondary);">No upcoming events scheduled</div>`;
         return;
     }
 
-    upcoming.forEach((deal) => {
-        const dateObj = new Date(deal.date);
+    upcoming.forEach((ev) => {
+        const dateObj = new Date(ev.event_date);
 
         const formattedDate = dateObj.toLocaleDateString("default", {
             weekday: "short",
@@ -113,68 +155,84 @@ function renderUpcomingDeals() {
 
         container.innerHTML += `
             <div class="deal-card">
-                <div class="deal-date">📅 ${formattedDate} ${deal.time || ""}</div>
-                <div class="deal-title">${deal.title}</div>
-                <div class="deal-desc"><strong>Type:</strong> ${deal.type}</div>
-                <div class="deal-desc"><strong>Agent:</strong> ${deal.agent || "-"}</div>
-                <div class="deal-desc"><strong>Property:</strong> ${deal.property || "-"}</div>
+                <div class="deal-date">📅 ${formattedDate} ${ev.event_time || ""}</div>
+                <div class="deal-title">${ev.title}</div>
+                <div class="deal-desc"><strong>Agent:</strong> ${ev.agent_name || "-"}</div>
                 ${
-                    deal.desc
-                        ? `<div class="deal-desc" style="margin-top: 0.5rem;">${deal.desc}</div>`
+                    ev.description
+                        ? `<div class="deal-desc" style="margin-top: 0.5rem;">${ev.description}</div>`
                         : ""
                 }
                 <div class="deal-actions">
-                    <button class="btn-sm-gold" onclick="deleteDeal('${deal.id}')">Delete</button>
+                    <button class="btn-sm-gold" onclick="deleteEvent('${ev.id}')">Delete</button>
                 </div>
             </div>
         `;
     });
 }
 
-function scheduleDeal() {
+// ── 5. EVENT MANAGEMENT ─────────────────────────────────────
+async function scheduleDeal() {
     const title = $("#dealTitle").value.trim();
-    const date = $("#dealDate").value;
-    const time = $("#dealTime").value;
-    const agent = $("#dealAgent").value.trim();
-    const property = $("#dealProperty").value.trim();
-    const type = $("#dealType").value;
-    const desc = $("#dealDesc").value.trim();
+    const event_date = $("#dealDate").value;
+    const event_time = $("#dealTime").value;
+    const agent_id = $("#dealAgent").value.trim(); // Might be empty or mapped to current user
+    const description = $("#dealDesc").value.trim();
 
-    if (!title || !date) {
+    if (!title || !event_date) {
         alert("Please fill in title and date");
         return;
     }
 
-    const deal = {
-        id: crypto.randomUUID(),
-        title,
-        date,
-        time,
-        agent,
-        property,
-        type,
-        desc,
-    };
-
-    const deals = getDealsData();
-    deals.push(deal);
-
-    saveDealsData(deals);
-
-    // Clear fields
-    $("#dealTitle").value = "";
-    $("#dealDate").value = "";
-    $("#dealTime").value = "";
-    $("#dealAgent").value = "";
-    $("#dealProperty").value = "";
-    $("#dealDesc").value = "";
+    try {
+        const res = await fetch(`${BASE_URL}/api/calendar/create.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                title,
+                event_date,
+                event_time,
+                agent_id,
+                description
+            })
+        });
+        const result = await res.json();
+        if (result.success) {
+            await loadEvents();
+            
+            // Clear fields
+            $("#dealTitle").value = "";
+            $("#dealDate").value = "";
+            $("#dealTime").value = "";
+            $("#dealAgent").value = "";
+            $("#dealDesc").value = "";
+            alert("Event scheduled successfully!");
+        } else {
+            alert(result.message || "Failed to schedule event");
+        }
+    } catch (err) {
+        alert("Server error scheduling event");
+    }
 }
 
-function deleteDeal(id) {
-    if (!confirm("Delete this deal?")) return;
+async function deleteEvent(id) {
+    if (!confirm("Delete this event?")) return;
 
-    const deals = getDealsData().filter((d) => d.id !== id);
-    saveDealsData(deals);
+    try {
+        const res = await fetch(`${BASE_URL}/api/calendar/delete.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id })
+        });
+        const result = await res.json();
+        if (result.success) {
+            await loadEvents();
+        } else {
+            alert(result.message || "Failed to delete event");
+        }
+    } catch (err) {
+        alert("Server error deleting event");
+    }
 }
 
 function previousMonth() {
@@ -192,23 +250,9 @@ function todayMonth() {
     renderCalendar();
 }
 
-function updateNotificationCounter() {
-  const notifs = JSON.parse(localStorage.getItem("notificationsData")) || [];
-  const unread = notifs.filter((n) => !n.read).length;
-  const counters = document.querySelectorAll(".notification-counter");
-
-  if (!counters.length) return;
-
-  counters.forEach((counter) => {
-    if (unread > 0) {
-      counter.textContent = unread;
-      counter.style.display = "inline-flex"; // أو "inline-block" لو حابب
-    } else {
-      counter.style.display = "none";
-    }
-  });
-}
-
-document.addEventListener("DOMContentLoaded", updateNotificationCounter);
-window.addEventListener("storage", updateNotificationCounter);
-
+// ── 6. INITIALIZE ───────────────────────────────────────────
+document.addEventListener("DOMContentLoaded", async () => {
+    updateNotificationCounter();
+    await loadUsersForDropdown();
+    loadEvents();
+});

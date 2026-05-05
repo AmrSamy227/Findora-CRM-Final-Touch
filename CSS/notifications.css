@@ -1,23 +1,4 @@
-:root {
-  --primary-gold: #d4af37;
-  --primary-gold-light: #ffc107;
-  --primary-gold-dark: #b8952f;
-
-  --bg-dark: #0a0a0a;
-  --bg-medium: #181818;
-  --bg-card: #1a1a1a;
-  --bg-hover: #222;
-
-  --text-primary: #ffffff;
-  --text-secondary: #e0e0e0;
-  --text-muted: #999999;
-
-  --border-color: #383838;
-
-  --shadow-sm: 0 2px 8px rgba(212, 175, 55, 0.1);
-  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 12px 34px rgba(0, 0, 0, 0.6);
-}
+/* Inherits variables from styles.css */
 
 body {
   background: var(--bg-dark);
