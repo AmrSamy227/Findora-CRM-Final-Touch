@@ -1,8 +1,16 @@
 # ============================================================
 # Findoraa CRM — Dockerfile
 # Base: PHP 8.2 with Apache
+# Repository: https://github.com/AmrSamy227/Findora-CRM-Final-Touch
 # ============================================================
 FROM php:8.2-apache
+
+# OCI standard image labels
+LABEL org.opencontainers.image.title="Findoraa CRM" \
+      org.opencontainers.image.description="A multi-tenant real-estate CRM built with PHP, Apache, and MySQL" \
+      org.opencontainers.image.source="https://github.com/AmrSamy227/Findora-CRM-Final-Touch" \
+      org.opencontainers.image.url="https://github.com/AmrSamy227/Findora-CRM-Final-Touch" \
+      org.opencontainers.image.authors="AmrSamy227"
 
 # ---------- System dependencies ----------
 RUN apt-get update && apt-get install -y \
