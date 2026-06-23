@@ -1,0 +1,227 @@
+
+
+body {
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: "Poppins", sans-serif;
+}
+
+.navbar {
+  background: var(--bg-card) !important;
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-sm);
+  border-bottom: 1px solid var(--border-color);
+  padding: 1rem 2rem;
+}
+
+.navbar-brand {
+  font-weight: 700;
+  color: var(--primary-gold) !important;
+  letter-spacing: 2px;
+}
+.nav-link {
+  color: var(--text-primary) !important;
+  transition: 0.25s;
+}
+.nav-link:hover,
+.nav-link.active {
+  color: var(--primary-gold) !important;
+}
+
+.navbar {
+  padding-top: calc(env(safe-area-inset-top) + 12px);
+  padding-bottom: 12px;
+}
+
+.nav-grid{
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  min-height: 56px;
+}
+
+.nav-left,
+.nav-right{
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+
+.nav-left{
+  justify-self: start;
+  color: var(--primary-gold);
+  font-size: 1.2rem;
+  transition: .2s;
+}
+
+.nav-left:hover{
+  background: rgba(212,175,55,.12);
+  color: #fff;
+}
+
+.nav-center{
+  justify-self: center;
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.nav-right{
+  justify-self: end;
+  border: 1px solid var(--primary-gold);
+  color: #fff;
+  padding: 0;
+}
+
+@media (min-width: 992px){
+  .navbar{
+    padding-top: 12px;
+  }
+  .nav-grid{
+    display: flex;
+    min-height: auto;
+  }
+  .nav-left,
+  .nav-right{
+    width: auto;
+    height: auto;
+    display: inline-flex;
+  }
+  .nav-center{
+    margin-right: auto;
+  }
+}
+
+.page-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+
+.segmented {
+  background: var(--bg-dark);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 6px;
+  display: inline-flex;
+  gap: 6px;
+}
+.segmented button {
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+.segmented button.active {
+  background: var(--primary-gold);
+  color: #111;
+}
+
+.search-input,
+.filter-select {
+  background: var(--bg-dark) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+.proj-card,
+.unit-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: 0.2s;
+  height: 100%;
+}
+.proj-card:hover,
+.unit-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+.proj-img,
+.unit-img {
+  height: 180px;
+  width: 100%;
+  object-fit: cover;
+}
+
+.badge-soft {
+  background: rgba(255, 195, 0, 0.12);
+  color: var(--primary-gold);
+  border: 1px solid rgba(255, 195, 0, 0.35);
+  font-weight: 600;
+}
+
+.btn-view {
+  border-color: var(--primary-gold);
+  color: var(--primary-gold);
+}
+.btn-view:hover {
+  background: var(--primary-gold);
+  color: #111;
+}
+
+.gold {
+  color: var(--primary-gold) !important;
+}
+.muted {
+  color: var(--text-muted);
+}
+
+.empty {
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
+  padding: 3rem 2rem;
+  text-align: center;
+  color: var(--text-muted);
+  background: var(--bg-card);
+}
+
+.status-available {
+  background: #28a745;
+}
+.status-pending {
+  background: #ffc300;
+  color: #111;
+}
+.status-sold {
+  background: #dc3545;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.navbar-toggler {
+  border: 1px solid var(--primary-gold);
+  padding: 0.25rem 0.5rem;
+  color: white;
+}
+.navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(212, 175, 55, 1)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+  color: white;
+}
+
+.proj-admin-actions .btn {
+  font-weight: 600;
+}
+.proj-admin-actions .btn-edit {
+  border-color: var(--primary-gold);
+  color: var(--primary-gold);
+}
+
+.mobile-bell { display: inline-flex; }
+.desktop-bell { display: none; }
+
+@media (min-width: 992px){
+  .mobile-bell { display: none; }
+  .desktop-bell { display: inline-flex; }
+}
+

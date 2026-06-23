@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Findora CRM - Clients</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="CSS/styles.css" />
+    <link rel="stylesheet" href="CSS/clients.css" />
+    <script src="JS/theme-init.js"></script>
+  </head>
+
+  <body>
+    <nav class="navbar navbar-expand-lg">
+      <div class="container nav-grid">
+        <div class="nav-left"></div>
+        <a class="navbar-brand nav-center" href="index.html">FINDORA</a>
+        <button class="navbar-toggler nav-right" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+          \u2630
+        </button>
+        <div class="collapse navbar-collapse" id="navContent">
+          <ul class="navbar-nav ms-auto align-items-center">
+            <li class="nav-item" data-page="dashbord.html"><a class="nav-link" href="dashbord.html" data-i18n="dashboard">Dashboard</a></li>
+            <li class="nav-item" data-page="properities.html"><a class="nav-link" href="properities.html" data-i18n="properties">Properties</a></li>
+            <li class="nav-item" data-page="search.html"><a class="nav-link" href="search.html" data-i18n="search">Search</a></li>
+            <li class="nav-item" data-page="calendar.html"><a class="nav-link" href="calendar.html" data-i18n="calendar">Calendar</a></li>
+            <li class="nav-item" data-page="clients.html"><a class="nav-link active" href="clients.html" data-i18n="clients">Clients</a></li>
+            <li class="nav-item" data-page="hr-dashboard.html"><a class="nav-link" href="hr-dashboard.html" data-i18n="hr">HR</a></li>
+            <li class="nav-item" data-page="reports.html"><a class="nav-link" href="reports.html" data-i18n="reports">Reports</a></li>
+            <li class="nav-item ms-lg-2">
+                <button id="langToggle" class="btn-theme-minimal fw-bold" style="font-size: 0.8rem;">AR</button>
+            </li>
+            <li class="nav-item ms-lg-2">
+                <a class="nav-link px-2 position-relative" href="notifications.html">
+                    <i class="fas fa-bell"></i>
+                    <span class="position-absolute top-2 start-100 translate-middle badge rounded-pill bg-danger notification-counter" style="display: none; font-size: 0.5rem; padding: 0.25rem 0.4rem;">0</span>
+                </a>
+            </li>
+            <li class="nav-item dropdown ms-lg-2">
+              <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="profileDropdown" data-bs-toggle="dropdown">
+                <img src="https://i.pravatar.cc/40" class="rounded-circle" width="34" height="34" />
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end bg-dark">
+                <li><a class="dropdown-item text-light" href="profile.html" data-i18n="profile">Profile</a></li>
+                <li><hr class="dropdown-divider bg-secondary" /></li>
+                <li><a class="dropdown-item text-danger" href="#" id="logoutBtn" data-i18n="logout">Logout</a></li>
+              </ul>
+            </li>
+            <li class="nav-item">
+                <button id="themeToggle" class="btn-theme-minimal">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+      </div>
+    </nav>
+
+    <main class="container">
+      <div
+        class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2"
+      >
+        <h1>Contacts</h1>
+        <div class="d-flex gap-2">
+          <button
+            class="btn btn-add-contact"
+            data-bs-toggle="modal"
+            data-bs-target="#addContactModal"
+          >
+            Add Clients
+          </button>
+          <button
+            class="btn btn-add-contact"
+            data-bs-toggle="modal"
+            data-bs-target="#importExcelModal"
+          >
+            Import from Excel
+          </button>
+        </div>
+      </div>
+
+      <div class="search-container mb-4">
+        <input
+          type="search"
+          id="contactSearch"
+          class="form-control"
+          placeholder="Search by name, unit, or number"
+        />
+        <div id="searchInfo" class="search-info mt-2" style="display: none">
+          <span id="searchResultsCount">0</span> contacts found
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="w-100 text-nowrap">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Number</th>
+              <th>Status</th>
+              <th>Agent</th>
+              <th>Last Contact</th>
+              <th>Notes</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="contactsTable">
+
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <div
+      class="modal fade"
+      id="addContactModal"
+      tabindex="-1"
+      aria-labelledby="addContactModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog">
+        <div class="modal-content bg-dark text-light">
+          <div class="modal-header">
+            <h5 class="modal-title" id="addContactModalLabel">Add Contact</h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="addContactForm">
+              <div class="mb-3">
+                <label for="contactName" class="form-label">Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="contactName"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label for="contactNumber" class="form-label">Number</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="contactNumber"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label for="contactStatus" class="form-label">Status</label>
+                <select class="form-select" id="contactStatus">
+                  <option value="new">New</option>
+                  <option value="contacted">Contacted</option>
+                  <option value="qualified">Qualified</option>
+                  <option value="lost">Lost</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label for="contactAgent" class="form-label">Agent</label>
+                <select class="form-select" id="contactAgent" required></select>
+              </div>
+
+              <div class="mb-3">
+                <label for="contactNotes" class="form-label"
+                  >Notes about client</label
+                >
+                <textarea
+                  class="form-control"
+                  id="contactNotes"
+                  rows="2"
+                ></textarea>
+              </div>
+              <button type="submit" class="btn btn-add-contact w-100">
+                Save
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="modal fade"
+      id="editContactModal"
+      tabindex="-1"
+      aria-labelledby="editContactModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog">
+        <div class="modal-content bg-dark text-light">
+          <div class="modal-header">
+            <h5 class="modal-title" id="editContactModalLabel">Edit Contact</h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="editContactForm">
+              <div class="mb-3">
+                <label class="form-label">Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="editName"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Number</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="editNumber"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Status</label>
+                <select class="form-select" id="editStatus">
+                  <option value="new">New</option>
+                  <option value="contacted">Contacted</option>
+                  <option value="qualified">Qualified</option>
+                  <option value="lost">Lost</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Agent</label>
+                <select class="form-select" id="editAgent" required></select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Notes about client</label>
+                <textarea
+                  class="form-control"
+                  id="editNotes"
+                  rows="2"
+                ></textarea>
+              </div>
+              <button type="submit" class="btn btn-add-contact w-100">
+                Update
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="modal fade"
+      id="importExcelModal"
+      tabindex="-1"
+      aria-labelledby="importExcelModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog">
+        <div class="modal-content bg-dark text-light">
+          <div class="modal-header">
+            <h5 class="modal-title" id="importExcelModalLabel">
+              Import Contacts from Excel
+            </h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <p>
+              Please ensure your Excel file has columns named "Name", "Number",
+              "Status", "Agent", and "Last Contact".
+            </p>
+            <div class="mb-3">
+              <label for="excelFile" class="form-label"
+                >Upload Excel File</label
+              >
+              <input
+                class="form-control"
+                type="file"
+                id="excelFile"
+                accept=".xlsx, .xls"
+              />
+            </div>
+            <button
+              type="button"
+              class="btn btn-add-contact w-100"
+              id="uploadExcelBtn"
+            >
+              Import Contacts
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="chatBallBtn" title="Contact & Suggestions">
+      <span>💬</span>
+    </div>
+    <div id="chatBallModal">
+      <button
+        class="close-btn"
+        onclick="document.getElementById('chatBallModal').classList.remove('active')"
+      >
+        ×
+      </button>
+      <h5>About Findora CRM</h5>
+      <p>
+        Findora CRM helps you manage real estate projects, units, and client
+        contacts efficiently.
+      </p>
+      <div class="contact-info">
+        <strong>Contact Us:</strong><br />
+        <span>📞 0123-456-789</span><br />
+        <span>✉️ info@findora.com</span>
+      </div>
+      <form id="chatBallForm">
+        <input type="text" id="chatName" placeholder="Your Name" required />
+        <input type="email" id="chatEmail" placeholder="Your Email" required />
+        <textarea
+          id="chatMsg"
+          rows="3"
+          placeholder="Your suggestion or inquiry"
+          required
+        ></textarea>
+        <button type="submit">Send</button>
+      </form>
+      <div
+        id="chatBallSuccess"
+        style="
+          display: none;
+          color: #4caf50;
+          font-size: 0.95rem;
+          margin-top: 8px;
+        "
+      >
+        Thank you! Your message has been sent.
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="JS/auth-utils.js"></script>
+    <script src="JS/clients.js"></script>
+  </body>
+</html>

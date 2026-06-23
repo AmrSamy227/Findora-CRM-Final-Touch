@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Notifications - FINDORA</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="CSS/styles.css" />
+    <link rel="stylesheet" href="CSS/notifications.css" />
+    <script src="JS/theme-init.js"></script>
+  </head>
+
+  <body>
+    <nav class="navbar navbar-expand-lg">
+      <div class="container d-flex align-items-center">
+        <a class="navbar-brand" href="index.html">FINDORA</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navContent"
+        >
+          ☰
+        </button>
+        <div class="collapse navbar-collapse" id="navContent">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item" data-page="dashbord.html"><a class="nav-link" href="dashbord.html">Dashboard</a></li>
+            <li class="nav-item" data-page="properities.html"><a class="nav-link" href="properities.html">Properties</a></li>
+            <li class="nav-item" data-page="search.html"><a class="nav-link" href="search.html">Search</a></li>
+            <li class="nav-item" data-page="calendar.html"><a class="nav-link" href="calendar.html">Calendar</a></li>
+            <li class="nav-item" data-page="clients.html"><a class="nav-link" href="clients.html">Clients</a></li>
+            <li class="nav-item" data-page="hr-dashboard.html"><a class="nav-link" href="hr-dashboard.html">HR</a></li>
+            <li class="nav-item" data-page="reports.html"><a class="nav-link" href="reports.html">Reports</a></li>
+            <li class="nav-item" data-page="notifications.html"><a class="nav-link active" href="notifications.html">Notifications</a></li>
+
+            <li class="nav-item dropdown ms-lg-2">
+              <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="profileDropdown" data-bs-toggle="dropdown">
+                <img id="nav-user-avatar" src="https://i.pravatar.cc/40" class="rounded-circle" width="34" height="34" />
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end bg-dark shadow">
+                <li><a class="dropdown-item text-light" href="profile.html">Profile</a></li>
+                <li><hr class="dropdown-divider bg-secondary" /></li>
+                <li><a class="dropdown-item text-danger" href="#" id="logoutBtn">Logout</a></li>
+              </ul>
+            </li>
+
+            <li class="nav-item ms-lg-2">
+              <button id="themeToggle" class="btn-theme-minimal mt-1" title="Toggle theme">
+                <i class="fas fa-moon" id="themeIcon"></i>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4 py-lg-5">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Notifications</h1>
+          <div class="small muted" id="subtitle">
+            Keep track of units, projects and deals.
+          </div>
+        </div>
+
+        <div class="head-right">
+          <div class="unread-pill"><span id="unreadCount">0</span> unread</div>
+          <button class="btn btn-outline-light btn-sm" id="markAllBtn">
+            <i class="fas fa-check-double me-2"></i>Mark all read
+          </button>
+          <button class="btn btn-outline-danger btn-sm" id="clearAllBtn">
+            <i class="fas fa-trash me-2"></i>Clear all
+          </button>
+        </div>
+      </div>
+
+      <div class="filters-bar">
+        <button class="filter-chip active" data-filter="all">
+          <i class="fas fa-layer-group me-2"></i>All
+        </button>
+        <button class="filter-chip" data-filter="project">
+          <i class="fas fa-folder me-2"></i>Projects
+        </button>
+        <button class="filter-chip" data-filter="unit">
+          <i class="fas fa-house me-2"></i>Units
+        </button>
+        <button class="filter-chip" data-filter="deal">
+          <i class="fas fa-briefcase me-2"></i>Deals
+        </button>
+        <button class="filter-chip" data-filter="agent">
+          <i class="fas fa-user-tie me-2"></i>Agents
+        </button>
+      </div>
+
+      <section id="notificationsList" class="list-wrap"></section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="JS/common.js"></script>
+    <script src="JS/auth-utils.js"></script>
+    <script src="JS/notifications.js"></script>
+  </body>
+</html>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Complete Your Subscription &#8211; FINDORA</title>
+    <meta name="description" content="Complete your Findora subscription to unlock your CRM dashboard." />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="CSS/styles.css?v=7" />
+    <link rel="stylesheet" href="CSS/subscription-signup.css?v=7" />
+    <script src="JS/theme-init.js"></script>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg">
+      <div class="container d-flex align-items-center">
+        <a class="navbar-brand" href="index.html">FINDORA</a>
+        <button
+          class="navbar-toggler ms-auto"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navContent"
+        >
+          &#9776;
+        </button>
+        <div class="collapse navbar-collapse" id="navContent">
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
+            <li class="nav-item">
+              <a class="nav-link" href="index.html">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="pricing.html">Back to Pricing</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="login.html">Login</a>
+            </li>
+            <li class="nav-item ms-lg-2">
+              <button id="themeToggle" class="btn-theme-minimal" title="Toggle theme">
+                <i class="fas fa-moon" id="themeIcon"></i>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <section class="subscription-section">
+      <div class="container">
+        <div class="subscription-wrapper">
+          <div class="subscription-form-container">
+            <div class="form-header">
+              <h1>Complete Your Subscription</h1>
+              <p>Provide your company and account details to get started</p>
+            </div>
+
+            <form id="subscriptionForm" class="subscription-form">
+              <div class="plan-summary-box">
+                <div class="plan-summary-content">
+                  <div class="plan-info">
+                    <h3 id="planName">Pro Plan</h3>
+                    <p id="planDescription">Unlimited projects &#x2022; 50 listings &#x2022; Priority support</p>
+                  </div>
+                  <div class="plan-price">
+                    <span class="price-tag" id="planPrice">EGP 1450</span>
+                    <span class="price-period" id="planPeriod">/month</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-section">
+                <h4 class="section-title">&#x1F3E2; Company Information</h4>
+
+                <div class="form-group">
+                  <label for="companyName">Company Name *</label>
+                  <input
+                    type="text"
+                    id="companyName"
+                    name="companyName"
+                    placeholder="Your company name"
+                    required
+                  />
+                  <small class="error-message" id="companyNameError"></small>
+                </div>
+
+                <div class="form-group">
+                  <label for="email">Email Address *</label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="your@company.com"
+                    required
+                  />
+                  <small class="error-message" id="emailError"></small>
+                </div>
+
+                <div class="form-group">
+                  <label for="phone">Phone Number *</label>
+                  <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="+1 (555) 000-0000"
+                    required
+                  />
+                  <small class="error-message" id="phoneError"></small>
+                </div>
+
+                <div class="form-group">
+                  <label for="address">Address</label>
+                  <input type="text" id="address" name="address" placeholder="123 Real Estate Blvd" />
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label for="city">City</label>
+                      <input type="text" id="city" name="city" placeholder="e.g. Cairo" />
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label for="country">Country</label>
+                      <input type="text" id="country" name="country" placeholder="e.g. Egypt" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="description">About / Description</label>
+                  <textarea id="description" name="description" placeholder="Tell us about your company..." rows="3" style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-dark); color: var(--text-primary);"></textarea>
+                </div>
+              </div>
+
+              <div class="form-section">
+                <h4 class="section-title">&#x1F4B3; Payment Method</h4>
+
+                <div class="payment-options">
+                  <label class="payment-option">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value="credit-card"
+                      checked
+                    />
+                    <span class="payment-label">
+                      <span class="radio-custom"></span>
+                      &#x1F4B3; Credit Card
+                    </span>
+                  </label>
+
+                  <label class="payment-option">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value="vodafone-cash"
+                    />
+                    <span class="payment-label">
+                      <span class="radio-custom"></span>
+                      &#x1F4F1; Vodafone Cash
+                    </span>
+                  </label>
+
+                  <label class="payment-option">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value="bank-transfer"
+                    />
+                    <span class="payment-label">
+                      <span class="radio-custom"></span>
+                      &#x1F3E6; Bank Transfer
+                    </span>
+                  </label>
+                </div>
+
+                <div id="creditCardFields" class="credit-card-section">
+                  <div class="form-group">
+                    <label for="cardNumber">Card Number *</label>
+                    <input
+                      type="text"
+                      id="cardNumber"
+                      name="cardNumber"
+                      placeholder="1234 5678 9012 3456"
+                      maxlength="19"
+                    />
+                    <small class="error-message" id="cardNumberError"></small>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="expiryDate">Expiry Date *</label>
+                        <input
+                          type="text"
+                          id="expiryDate"
+                          name="expiryDate"
+                          placeholder="MM/YY"
+                          maxlength="5"
+                        />
+                        <small class="error-message" id="expiryDateError"></small>
+                      </div>
+                    </div>
+
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="cvv">CVV *</label>
+                        <input
+                          type="text"
+                          id="cvv"
+                          name="cvv"
+                          placeholder="123"
+                          maxlength="4"
+                        />
+                        <small class="error-message" id="cvvError"></small>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="cardholderName">Cardholder Name *</label>
+                    <input
+                      type="text"
+                      id="cardholderName"
+                      name="cardholderName"
+                      placeholder="Name on card"
+                    />
+                    <small class="error-message" id="cardholderNameError"></small>
+                  </div>
+                </div>
+
+                <div id="alternatePaymentMessage" class="alternate-payment-info" style="display: none;">
+                  <p>
+                    Payment instructions will be sent to your email after form submission.
+                    Our team will contact you shortly to complete the transaction.
+                  </p>
+                </div>
+              </div>
+
+              <div class="form-section">
+                <div class="terms-checkbox">
+                  <label>
+                    <input type="checkbox" id="agreeTerms" name="agreeTerms" required />
+                    <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a> *</span>
+                  </label>
+                  <small class="error-message" id="agreeTermsError"></small>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submitBtn">
+                  <span class="btn-text">Complete Subscription</span>
+                  <span class="btn-loader" id="btnLoader" style="display: none;">
+                    <span class="spinner"></span>
+                  </span>
+                </button>
+              </div>
+            </form>
+
+            <div id="successMessage" class="success-message" style="display: none;">
+              <div class="success-content">
+                <div class="success-icon">&#10003;</div>
+                <h3>Welcome to FINDORA!</h3>
+                <p>Your subscription is complete. Redirecting to your dashboard...</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="subscription-summary">
+            <div id="creditCardPreview" class="credit-card-preview">
+              <div class="credit-card">
+                <div class="card-background">
+                  <div class="card-top">
+                    <div class="card-brand" id="displayCardBrand">VISA</div>
+                    <div class="card-chip"></div>
+                  </div>
+
+                  <div class="card-number-section">
+                    <label class="card-label">CARD NUMBER</label>
+                    <div class="card-number" id="displayCardNumber">&#x2022;&#x2022;&#x2022;&#x2022; &#x2022;&#x2022;&#x2022;&#x2022; &#x2022;&#x2022;&#x2022;&#x2022; &#x2022;&#x2022;&#x2022;&#x2022;</div>
+                  </div>
+
+                  <div class="card-bottom">
+                    <div class="card-holder-section">
+                      <label class="card-label">CARD HOLDER</label>
+                      <div class="card-holder-name" id="displayCardholderName">YOUR NAME</div>
+                    </div>
+                    <div class="card-expiry-section">
+                      <label class="card-label">EXPIRES</label>
+                      <div class="card-expiry" id="displayExpiry">MM/YY</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="summary-card">
+              <h3>Order Summary</h3>
+
+              <div class="summary-plan">
+                <div class="summary-item">
+                  <span class="label">Plan:</span>
+                  <span class="value" id="summaryPlanName">Pro Plan</span>
+                </div>
+                <div class="summary-item">
+                  <span class="label">Billing Cycle:</span>
+                  <span class="value" id="summaryBillingCycle">Monthly</span>
+                </div>
+              </div>
+
+              <div class="summary-features">
+                <h4>Included Features:</h4>
+                <ul id="featuresList">
+                  <li>&#10003; Unlimited projects</li>
+                  <li>&#10003; 50 listings</li>
+                  <li>&#10003; Priority support</li>
+                </ul>
+              </div>
+
+              <div class="summary-divider"></div>
+
+              <div class="summary-pricing">
+                <div class="summary-item total">
+                  <span class="label">Total Price:</span>
+                  <span class="value" id="totalPrice">EGP 1450.00</span>
+                </div>
+                <small class="auto-renew-text">Auto-renews monthly. Cancel anytime.</small>
+              </div>
+
+              <div class="security-badge">
+                <span>&#x1F512;</span>
+                <span>Secure Payment Processing</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>&#169; 2025 FINDORA. All rights reserved.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="JS/subscription-signup.js?v=7"></script>
+    <script>
+      // Theme toggle for public pages
+      (function() {
+        const btn = document.getElementById('themeToggle');
+        const icon = document.getElementById('themeIcon');
+        function applyTheme(t) {
+          if (t === 'light') {
+            document.documentElement.classList.add('light-theme');
+            if (icon) icon.className = 'fas fa-sun';
+          } else {
+            document.documentElement.classList.remove('light-theme');
+            if (icon) icon.className = 'fas fa-moon';
+          }
+        }
+        applyTheme(localStorage.getItem('theme') || 'dark');
+        if (btn) {
+          btn.addEventListener('click', function() {
+            const isLight = document.documentElement.classList.toggle('light-theme');
+            const t = isLight ? 'light' : 'dark';
+            localStorage.setItem('theme', t);
+            applyTheme(t);
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

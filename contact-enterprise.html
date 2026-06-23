@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Enterprise Solutions – FINDORA</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="JS/theme-init.js"></script>
+
+    <style>
+      :root {
+        --primary-gold: #d4af37;
+        --bg-dark: #050505;
+        --bg-card: #141414;
+        --text-primary: #ffffff;
+        --text-secondary: #a0a0a0;
+        --border-color: rgba(255, 255, 255, 0.1);
+      }
+
+      .light-theme {
+        --bg-dark: #f0f2f5;
+        --bg-card: #ffffff;
+        --text-primary: #1a1a1a;
+        --text-secondary: #444444;
+        --border-color: rgba(0, 0, 0, 0.1);
+      }
+
+      * {
+        transition: background-color 0.3s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      body {
+        font-family: 'Poppins', sans-serif;
+        background: var(--bg-dark);
+        color: var(--text-primary);
+        min-height: 100vh;
+      }
+
+      .navbar {
+        background: rgba(26, 26, 26, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 1rem 2rem;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+      }
+
+      .navbar-brand {
+        color: var(--primary-gold) !important;
+        font-weight: 700;
+        letter-spacing: 2px;
+      }
+
+      .hero {
+        padding: 60px 20px;
+        text-align: center;
+      }
+
+      .hero h1 {
+        font-weight: 700;
+        background: linear-gradient(to right, var(--text-primary), var(--primary-gold));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .enterprise-container {
+        max-width: 800px;
+        margin: 0 auto 60px;
+        background: var(--bg-card);
+        padding: 40px;
+        border-radius: 20px;
+        border: 1px solid var(--primary-gold);
+        box-shadow: 0 10px 40px rgba(212, 175, 55, 0.1);
+      }
+
+      .form-group {
+        margin-bottom: 25px;
+      }
+
+      label {
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 10px;
+        display: block;
+      }
+
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      textarea {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 15px;
+        color: var(--text-primary);
+        transition: 0.3s;
+      }
+
+      input:focus,
+      textarea:focus {
+        border-color: var(--primary-gold);
+        outline: none;
+        box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+      }
+
+      .checkbox-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+
+      .checkbox-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border-color);
+        padding: 15px;
+        border-radius: 10px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        transition: 0.3s;
+      }
+
+      .checkbox-card:hover {
+        border-color: var(--primary-gold);
+        background: rgba(212, 175, 55, 0.05);
+      }
+
+      .checkbox-card input {
+        margin-right: 15px;
+        accent-color: var(--primary-gold);
+        width: 18px;
+        height: 18px;
+      }
+
+      .btn-submit {
+        background: var(--primary-gold);
+        color: #000;
+        font-weight: 700;
+        padding: 15px 30px;
+        border: none;
+        border-radius: 10px;
+        width: 100%;
+        cursor: pointer;
+        transition: 0.3s;
+        font-size: 1.1rem;
+      }
+
+      .btn-submit:hover {
+        background: #fff;
+        transform: scale(1.02);
+      }
+
+      .success-box {
+        display: none;
+        text-align: center;
+        padding: 40px;
+      }
+
+      .success-box h3 {
+        color: var(--primary-gold);
+        margin-bottom: 15px;
+      }
+
+      .btn-theme-minimal {
+        background: transparent !important;
+        border: none !important;
+        padding: 0 10px !important;
+        color: var(--primary-gold) !important;
+        cursor: pointer;
+        font-size: 1.2rem;
+        transition: 0.3s;
+      }
+      .btn-theme-minimal:hover { transform: scale(1.1); }
+      .light-theme .btn-theme-minimal { color: var(--text-primary) !important; }
+
+      .light-theme .navbar { background: rgba(255, 255, 255, 0.95); }
+      .light-theme input, .light-theme textarea { background: #fff; border-color: rgba(0,0,0,0.15); }
+      .light-theme .checkbox-card { background: #f8f9fa; }
+      .light-theme .enterprise-container { border-color: rgba(212, 175, 55, 0.4); box-shadow: 0 10px 40px rgba(0,0,0,0.05); }
+
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg">
+      <div class="container d-flex align-items-center">
+        <a class="navbar-brand" href="index.html">FINDORA</a>
+        <div class="ms-auto d-flex align-items-center">
+          <a href="pricing.html" class="me-3" style="color: var(--primary-gold); text-decoration: none; font-weight: 600;">Back to Pricing</a>
+          <button id="themeToggle" class="btn-theme-minimal" title="Toggle theme">
+            <i class="fas fa-moon" id="themeIcon"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="container">
+        <h1>Enterprise Solutions</h1>
+        <p>Tailor-made infrastructure for large-scale operations.</p>
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="enterprise-container">
+        <form id="enterpriseForm">
+          <div class="row">
+            <div class="col-md-6 form-group">
+              <label>Company Name *</label>
+              <input type="text" id="companyName" required placeholder="Your Corporation" />
+            </div>
+            <div class="col-md-6 form-group">
+              <label>Contact Email *</label>
+              <input type="email" id="email" required placeholder="director@company.com" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Phone Number *</label>
+            <input type="tel" id="phone" required placeholder="+20 100 000 0000" />
+          </div>
+
+          <label>What are you interested in? (Select all that apply)</label>
+          <div class="checkbox-grid">
+            <label class="checkbox-card">
+              <input type="checkbox" name="interests" value="Custom API" />
+              Custom API Integrations
+            </label>
+            <label class="checkbox-card">
+              <input type="checkbox" name="interests" value="Dedicated Manager" />
+              Dedicated Account Manager
+            </label>
+            <label class="checkbox-card">
+              <input type="checkbox" name="interests" value="White-labeling" />
+              White-label Solutions
+            </label>
+            <label class="checkbox-card">
+              <input type="checkbox" name="interests" value="Custom Workflows" />
+              Custom Workflows
+            </label>
+            <label class="checkbox-card">
+              <input type="checkbox" name="interests" value="Unlimited Users" />
+              Unlimited Users/Roles
+            </label>
+            <label class="checkbox-card">
+              <input type="checkbox" name="interests" value="Advanced Analytics" />
+              Advanced Analytics & BI
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label>Custom Requirements (Free Section)</label>
+            <textarea id="customRequirements" rows="5" placeholder="Tell us exactly what you need..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-submit">Submit Enterprise Request</button>
+        </form>
+
+        <div id="successBox" class="success-box">
+          <h3>Request Received</h3>
+          <p>Thank you for your interest. Our Enterprise team will contact you within 24 hours.</p>
+          <a href="index.html" class="btn-submit" style="display: inline-block; width: auto; margin-top: 20px; text-decoration: none;">Return Home</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function() {
+        const btn = document.getElementById('themeToggle');
+        const icon = document.getElementById('themeIcon');
+        function applyTheme(t) {
+          if (t === 'light') {
+            document.documentElement.classList.add('light-theme');
+            if (icon) icon.className = 'fas fa-sun';
+          } else {
+            document.documentElement.classList.remove('light-theme');
+            if (icon) icon.className = 'fas fa-moon';
+          }
+        }
+        applyTheme(localStorage.getItem('theme') || 'dark');
+        if (btn) {
+          btn.addEventListener('click', function() {
+            const isLight = document.documentElement.classList.toggle('light-theme');
+            const t = isLight ? 'light' : 'dark';
+            localStorage.setItem('theme', t);
+            applyTheme(t);
+          });
+        }
+      })();
+
+      document.getElementById('enterpriseForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        this.style.display = 'none';
+        document.getElementById('successBox').style.display = 'block';
+      });
+    </script>
+  </body>
+</html>

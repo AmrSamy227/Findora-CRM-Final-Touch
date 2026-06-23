@@ -1,0 +1,74 @@
+# ============================================================
+# Findoraa CRM — Docker Compose
+# Services: app (PHP/Apache) + db (MySQL 8)
+# ============================================================
+version: "3.9"
+
+services:
+
+  # ── PHP / Apache application ────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: findoraa_app
+    restart: unless-stopped
+    ports:
+      - "8080:80"          # Access the app at http://localhost:8080
+    volumes:
+      - ./uploads:/var/www/html/uploads   # Persist uploaded files
+    env_file:
+      - .env.docker        # Docker-specific environment variables
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - findoraa_net
+
+  # ── MySQL database ───────────────────────────────────────
+  db:
+    image: mysql:8.0
+    container_name: findoraa_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-findoraa_crm}
+      MYSQL_USER: ${DB_USER:-findoraa_user}
+      MYSQL_PASSWORD: ${DB_PASS:-secret}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS:-rootsecret}
+    ports:
+      - "3307:3306"        # Avoid conflict with local MySQL on port 3306
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db:/docker-entrypoint-initdb.d   # Auto-import SQL files from ./db/
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - findoraa_net
+
+  # ── phpMyAdmin (optional, for easy DB management) ───────
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: findoraa_pma
+    restart: unless-stopped
+    ports:
+      - "8081:80"          # Access phpMyAdmin at http://localhost:8081
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 100M
+    depends_on:
+      - db
+    networks:
+      - findoraa_net
+
+# ── Named volumes ────────────────────────────────────────
+volumes:
+  db_data:
+
+# ── Networks ─────────────────────────────────────────────
+networks:
+  findoraa_net:
+    driver: bridge

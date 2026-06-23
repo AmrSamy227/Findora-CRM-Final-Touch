@@ -1,0 +1,10 @@
+<Files .env>
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Prevent directory listing
+Options -Indexes
+
+# Ensure index.html or index.php is loaded
+DirectoryIndex index.html index.php

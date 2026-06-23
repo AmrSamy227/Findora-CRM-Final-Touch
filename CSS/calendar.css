@@ -1,0 +1,505 @@
+:root {
+  --primary-gold: #d4af37;
+  --primary-gold-light: #ffc107;
+  --primary-gold-dark: #b8952f;
+
+  --bg-dark: #0a0a0a;
+  --bg-medium: #141414;
+  --bg-card: #1a1a1a;
+  --bg-soft: #202020;
+
+  --text-primary: #ffffff;
+  --text-secondary: #e0e0e0;
+  --text-muted: #9a9a9a;
+
+  --border-color: #383838;
+
+  --shadow-sm: 0 2px 8px rgba(212, 175, 55, 0.08);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 34px rgba(0, 0, 0, 0.6);
+}
+
+.light-theme {
+  --bg-dark: #f8f9fa;
+  --bg-medium: #ffffff;
+  --bg-card: #ffffff;
+  --bg-soft: #f1f3f5;
+  --bg-hover: #f1f3f5;
+
+  --text-primary: #1a1a1a;
+  --text-secondary: #495057;
+  --text-muted: #868e96;
+
+  --border-color: #dee2e6;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 12px 34px rgba(0, 0, 0, 0.12);
+}
+
+body {
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: "Poppins", sans-serif;
+  min-height: 100vh;
+}
+
+.navbar {
+  background: var(--bg-card);
+  padding-top: calc(env(safe-area-inset-top) + 12px);
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+  box-shadow: var(--shadow-sm);
+}
+
+.nav-grid {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  min-height: 56px;
+}
+
+.nav-left,
+.nav-right {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+
+.nav-left {
+  justify-self: start;
+  color: var(--primary-gold);
+  font-size: 1.2rem;
+  transition: 0.2s;
+}
+
+.nav-left:hover {
+  background: rgba(212, 175, 55, 0.12);
+  color: #fff;
+}
+
+.nav-center {
+  justify-self: center;
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--primary-gold);
+}
+
+.nav-right {
+  justify-self: end;
+  border: 1px solid var(--primary-gold);
+  color: #fff;
+  padding: 0;
+}
+
+.nav-link {
+  color: var(--primary-gold) !important;
+  font-weight: 600;
+}
+
+.mobile-bell { display: inline-flex; }
+.desktop-bell { display: none; }
+
+@media (min-width: 992px){
+  .navbar { padding-top: 12px; }
+  .nav-grid { display: flex; min-height: auto; }
+  .nav-left, .nav-right { width: auto; height: auto; display: inline-flex; }
+  .nav-center { margin-right: auto; }
+  .mobile-bell { display: none; }
+  .desktop-bell { display: inline-flex; }
+}
+
+#content {
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.page-title {
+  color: var(--primary-gold);
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin-bottom: 1.2rem;
+  letter-spacing: .4px;
+}
+
+.calendar-container,
+.deals-section {
+  background: var(--bg-card);
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  border-radius: 18px;
+  padding: 1.6rem;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 1.2rem;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.calendar-header h3 {
+  color: var(--primary-gold);
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.calendar-controls {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+
+.nav-btn {
+  background: var(--bg-soft);
+  border: 1px solid rgba(212, 175, 55, 0.6);
+  padding: 0.5rem 0.9rem;
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.nav-btn:hover {
+  background: rgba(212, 175, 55, 0.12);
+  transform: translateY(-1px);
+}
+
+.calendar-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-medium);
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border-color);
+}
+
+.day-header {
+  background: var(--bg-soft);
+  color: var(--primary-gold);
+  font-weight: 800;
+  text-align: center;
+  padding: .9rem .25rem;
+  font-size: 0.9rem;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.day-cell {
+  background: var(--bg-card);
+  padding: .7rem .7rem .6rem;
+  min-height: 110px;
+  cursor: pointer;
+  position: relative;
+  transition: 0.2s;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: .35rem;
+}
+
+.day-cell:hover {
+  background: var(--bg-hover);
+}
+
+.day-cell.today {
+  outline: 2px solid var(--primary-gold-light);
+  outline-offset: -2px;
+  background: rgba(212, 175, 55, 0.08);
+}
+
+.day-cell.other-month {
+  opacity: 0.45;
+}
+
+.day-number {
+  font-weight: 800;
+  font-size: .95rem;
+  color: var(--primary-gold);
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+.day-number .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary-gold-light);
+  display: inline-block;
+}
+
+.events-list {
+  display: grid;
+  gap: .35rem;
+  align-content: start;
+  max-height: 78px;
+  overflow: auto;
+  padding-right: 2px;
+}
+
+.events-list::-webkit-scrollbar {
+  width: 4px;
+}
+.events-list::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.45);
+  border-radius: 10px;
+}
+
+.day-event {
+  font-size: .72rem;
+  color: var(--text-secondary);
+  padding: .32rem .4rem;
+  background: rgba(212, 175, 55, 0.08);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 6px;
+  line-height: 1.3;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.section-title {
+  color: var(--primary-gold);
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+}
+
+.deal-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .9rem;
+  margin-top: .8rem;
+  padding: 1rem;
+  background: var(--bg-medium);
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.18);
+}
+
+.form-group label {
+  color: var(--primary-gold);
+  font-weight: 800;
+  font-size: 0.85rem;
+  margin-bottom: .35rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1.6px solid var(--border-color);
+  border-radius: 10px;
+  padding: .6rem .7rem;
+  font-weight: 700;
+  outline: none;
+  transition: .2s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--primary-gold-light);
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.18);
+}
+
+.form-group textarea {
+  grid-column: 1 / -1;
+  min-height: 90px;
+  resize: vertical;
+}
+
+.btn-sm-gold {
+  background: var(--primary-gold);
+  border: none;
+  color: var(--bg-dark);
+  padding: .55rem 1.1rem;
+  border-radius: 10px;
+  font-weight: 900;
+  cursor: pointer;
+  font-size: .9rem;
+  transition: .2s;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-sm-gold:hover {
+  background: var(--primary-gold-light);
+  transform: translateY(-1px);
+}
+
+.deals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: .9rem;
+}
+
+.deal-card {
+  background: var(--bg-medium);
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  border-radius: 14px;
+  padding: 1rem;
+  transition: .2s;
+  display: grid;
+  gap: .4rem;
+}
+
+.deal-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(212, 175, 55, 0.6);
+}
+
+.deal-date {
+  color: var(--primary-gold);
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.deal-title {
+  color: var(--text-primary);
+  margin: 0;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.deal-desc {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.deal-actions {
+  display: flex;
+  gap: .5rem;
+  margin-top: .4rem;
+}
+
+@media (max-width: 992px) {
+  .deal-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  #content { padding: 1rem; }
+
+  .calendar-container,
+  .deals-section {
+    padding: 1rem;
+    border-radius: 14px;
+  }
+
+  .calendar-wrap {
+    overflow-x: auto;
+  }
+
+  .calendar {
+    min-width: 820px;
+  }
+
+  .day-cell {
+    min-height: 95px;
+    padding: .55rem;
+  }
+
+  .day-header {
+    font-size: .8rem;
+    padding: .7rem .25rem;
+  }
+
+  .deal-form {
+    grid-template-columns: 1fr;
+  }
+
+  .deals-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  #content { padding: 1rem; }
+
+  .calendar-container,
+  .deals-section {
+    padding: 1rem;
+    border-radius: 14px;
+  }
+
+  .calendar-header{
+    gap: .5rem;
+  }
+
+  .calendar-controls{
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .calendar-wrap{
+    overflow: hidden;
+    border-radius: 12px;
+  }
+
+  .calendar{
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .day-header{
+    font-size: .72rem;
+    padding: .6rem .2rem;
+  }
+
+  .day-cell{
+    min-height: 74px;
+    padding: .4rem;
+    gap: .25rem;
+  }
+
+  .day-number{
+    font-size: .8rem;
+  }
+
+  .events-list{
+    max-height: 46px;
+  }
+
+  .day-event{
+    font-size: .62rem;
+    padding: .22rem .3rem;
+    border-radius: 5px;
+  }
+
+  .deal-form {
+    grid-template-columns: 1fr;
+  }
+
+  .deals-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .day-cell{ min-height: 66px; }
+  .day-header{ font-size: .68rem; }
+  .day-event{ font-size: .58rem; }
+}

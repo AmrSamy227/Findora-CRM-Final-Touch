@@ -1,0 +1,18 @@
+# ============================================================
+#  /api/.htaccess  — Security headers + CORS preflight support
+# ============================================================
+
+# Security headers
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "DENY"
+Header always set X-XSS-Protection "1; mode=block"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+# Disable directory listing
+Options -Indexes
+
+# Allow PHP files only (block .sql, .log, etc.)
+<FilesMatch "\.(sql|log|md|txt|sh)$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>

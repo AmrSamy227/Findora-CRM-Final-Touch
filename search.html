@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Search — Findora</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+
+    <link rel="stylesheet" href="CSS/styles.css" />
+    <link rel="stylesheet" href="CSS/search.css" />
+    <script src="JS/theme-init.js"></script>
+  </head>
+
+  <body>
+    <nav class="navbar navbar-expand-lg">
+      <div class="container nav-grid">
+        <div class="nav-left"></div>
+        <a class="navbar-brand nav-center" href="index.html">FINDORA</a>
+        <button class="navbar-toggler nav-right" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+          &#9776;
+        </button>
+        <div class="collapse navbar-collapse" id="navContent">
+          <ul class="navbar-nav ms-auto align-items-center">
+            <li class="nav-item" data-page="dashbord.html"><a class="nav-link" href="dashbord.html" data-i18n="dashboard">Dashboard</a></li>
+            <li class="nav-item" data-page="properities.html"><a class="nav-link" href="properities.html" data-i18n="properties">Properties</a></li>
+            <li class="nav-item" data-page="search.html"><a class="nav-link active" href="search.html" data-i18n="search">Search</a></li>
+            <li class="nav-item" data-page="calendar.html"><a class="nav-link" href="calendar.html" data-i18n="calendar">Calendar</a></li>
+            <li class="nav-item" data-page="clients.html"><a class="nav-link" href="clients.html" data-i18n="clients">Clients</a></li>
+            <li class="nav-item" data-page="hr-dashboard.html"><a class="nav-link" href="hr-dashboard.html" data-i18n="hr">HR</a></li>
+            <li class="nav-item" data-page="reports.html"><a class="nav-link" href="reports.html" data-i18n="reports">Reports</a></li>
+
+            <li class="nav-item ms-lg-2">
+              <button id="langToggle" class="btn-theme-minimal fw-bold" style="font-size: 0.8rem;">AR</button>
+            </li>
+            <li class="nav-item ms-lg-2">
+              <a class="nav-link px-2 position-relative" href="notifications.html" title="Notifications">
+                <i class="fas fa-bell"></i>
+                <span class="position-absolute top-2 start-100 translate-middle badge rounded-pill bg-danger notification-counter" style="display: none; font-size: 0.5rem; padding: 0.25rem 0.4rem;">0</span>
+              </a>
+            </li>
+            <li class="nav-item dropdown ms-lg-2">
+              <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="profileDropdown" data-bs-toggle="dropdown">
+                <img src="https://i.pravatar.cc/40" class="rounded-circle" width="34" height="34" />
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end search-dropdown shadow">
+                <li><a class="dropdown-item" href="profile.html" data-i18n="profile">Profile</a></li>
+                <li><hr class="dropdown-divider" /></li>
+                <li><a class="dropdown-item text-danger" href="#" id="logoutBtn" data-i18n="logout">Logout</a></li>
+              </ul>
+            </li>
+            <li class="nav-item">
+              <button id="themeToggle" class="btn-theme-minimal">
+                <i class="fas fa-moon" id="themeIcon"></i>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container my-4">
+      <div class="filters-panel">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div class="segmented" role="tablist">
+            <button id="btnUnits" class="active" type="button">
+              <i class="fas fa-home me-2"></i>Units
+            </button>
+            <button id="btnProjects" type="button">
+              <i class="fas fa-building me-2"></i>Projects
+            </button>
+          </div>
+          <div class="muted small" id="filtersHint">Units filters enabled</div>
+        </div>
+
+        <div class="search-bar">
+          <i class="fas fa-magnifying-glass"></i>
+          <input id="keywordSearch" type="text" placeholder="Search units or projects..." />
+          <button class="clear-btn" type="button" id="clearBtn">Clear</button>
+        </div>
+
+        <div class="filters-grid">
+          <div class="f-item">
+            <label>Min Price</label>
+            <div class="input-wrap">
+              <i class="fas fa-dollar-sign"></i>
+              <input id="minPrice" type="number" placeholder="0" />
+            </div>
+          </div>
+          <div class="f-item">
+            <label>Max Price</label>
+            <div class="input-wrap">
+              <i class="fas fa-dollar-sign"></i>
+              <input id="maxPrice" type="number" placeholder="&#8734;" />
+            </div>
+          </div>
+          <div class="f-item unit-only">
+            <label>Min Area</label>
+            <div class="input-wrap">
+              <i class="fas fa-ruler-combined"></i>
+              <input id="minArea" type="number" placeholder="0" />
+            </div>
+          </div>
+          <div class="f-item unit-only">
+            <label>Max Area</label>
+            <div class="input-wrap">
+              <i class="fas fa-ruler-combined"></i>
+              <input id="maxArea" type="number" placeholder="&#8734;" />
+            </div>
+          </div>
+          <div class="f-item">
+            <label>Location</label>
+            <div class="input-wrap">
+              <i class="fas fa-location-dot"></i>
+              <input id="location" type="text" placeholder="City / Area" />
+            </div>
+          </div>
+          <div class="f-item unit-only">
+            <label>Rooms</label>
+            <div class="input-wrap">
+              <i class="fas fa-bed"></i>
+              <input id="rooms" type="number" placeholder="Any" />
+            </div>
+          </div>
+          <div class="f-item unit-only">
+            <label>Unit Type</label>
+            <select id="unitTypeSearch">
+              <option value="">Any Type</option>
+              <option value="Apartment">Apartment</option>
+              <option value="Villa">Villa</option>
+              <option value="Clinic">Clinic</option>
+              <option value="Showroom">Showroom</option>
+              <option value="Office">Office</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="f-item unit-only">
+            <label>Payment</label>
+            <select id="paymentStatus">
+              <option value="">Any Payment</option>
+              <option value="Cash">Cash</option>
+              <option value="Installments">Installments</option>
+            </select>
+          </div>
+          <div class="f-item unit-only">
+            <label>Delivery</label>
+            <select id="deliveryStatus">
+              <option value="">Any Delivery</option>
+              <option value="Immediate">Immediate</option>
+              <option value="Later">Later</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="chips-row unit-only">
+          <button class="chip" data-quick="available">Available</button>
+          <button class="chip" data-quick="pending">Pending</button>
+          <button class="chip" data-quick="sold">Sold</button>
+          <button class="chip" data-quick="Apartment">Apartment</button>
+          <button class="chip" data-quick="Villa">Villa</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Search Results</h5>
+        <div class="small muted" id="resultsCount">Results: 0</div>
+      </div>
+      <div id="resultsContainer"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="JS/api-client.js"></script>
+    <script src="JS/common.js"></script>
+    <script src="JS/auth-utils.js"></script>
+    <script src="JS/search.js"></script>
+  </body>
+</html>

@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Project Units — Findora</title>
+
+    <link rel="stylesheet" href="CSS/styles.css" />
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="CSS/project-units.css" />
+    <script src="JS/theme-init.js"></script>
+  </head>
+
+  <body>
+    <nav class="navbar navbar-expand-lg">
+      <div class="container nav-grid">
+        <a
+          class="nav-left mobile-bell position-relative"
+          href="notifications.html"
+          title="Notifications"
+        >
+          <i class="fas fa-bell"></i>
+          <span
+            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notification-counter"
+            style="display: none; font-size: 0.65rem"
+            >0</span
+          >
+        </a>
+
+        <a class="navbar-brand nav-center" href="index.html">FINDORA</a>
+
+        <button
+          class="navbar-toggler nav-right"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navContent"
+        >
+          ☰
+        </button>
+        <div class="collapse navbar-collapse" id="navContent">
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0 gap-lg-2">
+            <li class="nav-item" data-page="dashbord.html"><a class="nav-link" href="dashbord.html">Dashboard</a></li>
+            <li class="nav-item" data-page="properities.html"><a class="nav-link active" href="properities.html">Properties</a></li>
+            <li class="nav-item" data-page="search.html"><a class="nav-link" href="search.html">Search</a></li>
+            <li class="nav-item" data-page="calendar.html"><a class="nav-link" href="calendar.html">Calendar</a></li>
+            <li class="nav-item" data-page="clients.html"><a class="nav-link" href="clients.html">Clients</a></li>
+            <li class="nav-item" data-page="hr-dashboard.html"><a class="nav-link" href="hr-dashboard.html">HR</a></li>
+            <li class="nav-item" data-page="reports.html"><a class="nav-link" href="reports.html">Reports</a></li>
+
+            <li class="nav-item dropdown ms-lg-2">
+              <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="profileDropdown" data-bs-toggle="dropdown">
+                <img id="nav-user-avatar" src="https://i.pravatar.cc/40" class="rounded-circle" width="34" height="34" />
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end bg-dark shadow">
+                <li><a class="dropdown-item text-light" href="profile.html">Profile</a></li>
+                <li><hr class="dropdown-divider bg-secondary" /></li>
+                <li><a class="dropdown-item text-danger" href="#" id="logoutBtn">Logout</a></li>
+              </ul>
+            </li>
+
+            <li class="nav-item ms-lg-2">
+              <a class="nav-link px-2 position-relative" href="notifications.html" title="Notifications">
+                <i class="fas fa-bell"></i>
+                <span class="position-absolute top-2 start-100 translate-middle badge rounded-pill bg-danger notification-counter" style="display: none; font-size: 0.5rem; padding: 0.25rem 0.4rem;">0</span>
+              </a>
+            </li>
+
+            <li class="nav-item ms-2">
+              <button id="themeToggle" class="btn-theme-minimal" title="Toggle theme">
+                <i class="fas fa-moon" id="themeIcon"></i>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-5">
+      <div id="projectHeader" class="header-card mb-4"></div>
+
+      <div class="mb-4">
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <input
+              id="searchInput"
+              class="form-control search-input"
+              placeholder="Search units by name, type, price..."
+            />
+          </div>
+          <div class="col-lg-3">
+            <select id="statusFilter" class="form-select filter-select">
+              <option value="">All Status</option>
+              <option value="Available">Available</option>
+              <option value="Pending">Pending</option>
+              <option value="Sold">Sold</option>
+            </select>
+          </div>
+          <div class="col-lg-3 d-grid">
+            <button class="btn btn-primary fw-bold" id="addUnitBtnPage">
+              <i class="fas fa-plus me-2"></i>Add Unit
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="unitsArea" class="row g-4"></div>
+    </main>
+
+    <div class="modal fade" id="unitFormModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content bg-dark text-light">
+          <div class="modal-header border-0">
+            <h5 class="modal-title" id="unitFormTitle">Add Unit</h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+
+          <div class="modal-body">
+            <input type="hidden" id="unitId" />
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Unit Name</label>
+                <input
+                  id="unitName"
+                  type="text"
+                  class="form-control form-control-sm"
+                  placeholder="Unit 101"
+                />
+              </div>
+              <input type="hidden" id="unitImg" />
+
+              <div class="col-md-3">
+                <label class="form-label">Area (m²)</label>
+                <input
+                  id="unitArea"
+                  type="text"
+                  class="form-control form-control-sm"
+                  placeholder="120"
+                />
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">Rooms</label>
+                <input
+                  id="unitRooms"
+                  type="number"
+                  min="1"
+                  class="form-control form-control-sm"
+                />
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">Bathrooms</label>
+                <input
+                  id="unitBathrooms"
+                  type="number"
+                  min="1"
+                  class="form-control form-control-sm"
+                />
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">Floor</label>
+                <input
+                  id="unitFloor"
+                  type="number"
+                  class="form-control form-control-sm"
+                />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Price</label>
+                <input
+                  id="unitPrice"
+                  type="text"
+                  class="form-control form-control-sm"
+                  placeholder="$120,000"
+                />
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">Payment</label>
+                <select id="unitPayment" class="form-select form-select-sm">
+                  <option value="Cash">Cash</option>
+                  <option value="Installments">Installments</option>
+                </select>
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">Delivery</label>
+                <select id="unitDelivery" class="form-select form-select-sm">
+                  <option value="Immediate">Immediate</option>
+                  <option value="After period">After period</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Status</label>
+                <select id="unitStatus" class="form-select form-select-sm">
+                  <option value="Available">Available</option>
+                  <option value="Sold">Sold</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Unit Images</label>
+
+                <div class="mb-2">
+                  <label class="small text-muted d-block mb-1"
+                    >Upload File</label
+                  >
+                  <input
+                    id="unitImgFile"
+                    type="file"
+                    accept="image/*"
+                    class="form-control form-control-sm mb-2"
+                    placeholder="Choose image..."
+                  />
+                </div>
+
+                <div class="mb-2">
+                  <label class="small text-muted d-block mb-1"
+                    >Or Paste Image URL</label
+                  >
+                  <input
+                    id="unitImgUrl"
+                    type="text"
+                    class="form-control form-control-sm mb-2"
+                    placeholder="https://example.com/image.jpg"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  id="uploadUnitImageBtn"
+                  class="btn btn-primary btn-sm w-100 mb-2"
+                >
+                  <i class="fas fa-upload me-1"></i>Upload Image
+                </button>
+
+                <img
+                  id="unitImgPreview"
+                  src=""
+                  style="
+                    max-width: 100%;
+                    margin-top: 8px;
+                    display: none;
+                    border-radius: 8px;
+                    border: 1px solid rgba(212, 175, 55, 0.3);
+                  "
+                />
+
+                <div id="unitImageGallery" class="mt-3"></div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Unit Type</label>
+                <select id="unitType" class="form-select form-select-sm">
+                  <option value="Apartment">Apartment</option>
+                  <option value="Villa">Villa</option>
+                  <option value="Clinic">Clinic</option>
+                  <option value="Office">Office</option>
+                  <option value="Shop">Shop</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Description</label>
+                <textarea
+                  id="unitDesc"
+                  class="form-control form-control-sm"
+                  rows="3"
+                  placeholder="Short description"
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="text-end mt-3">
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                id="saveUnitBtn"
+              >
+                Save Unit
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="JS/api-client.js"></script>
+    <script src="JS/auth-utils.js"></script>
+    <script src="JS/project-units.js"></script>
+    <script>
+      (function() {
+        const btn  = document.getElementById('themeToggle');
+        const icon = document.getElementById('themeIcon');
+        function applyTheme(t) {
+          if (t === 'light') {
+            document.documentElement.classList.add('light-theme');
+            if (icon) { icon.className = 'fas fa-sun'; }
+          } else {
+            document.documentElement.classList.remove('light-theme');
+            if (icon) { icon.className = 'fas fa-moon'; }
+          }
+        }
+        applyTheme(localStorage.getItem('theme') || 'dark');
+        if (btn) {
+          btn.addEventListener('click', function() {
+            const isLight = document.documentElement.classList.toggle('light-theme');
+            const t = isLight ? 'light' : 'dark';
+            localStorage.setItem('theme', t);
+            applyTheme(t);
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
